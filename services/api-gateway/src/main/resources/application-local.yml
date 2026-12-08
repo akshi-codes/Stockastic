@@ -1,0 +1,26 @@
+spring:
+  cloud:
+    discovery:
+      enabled: ${EUREKA_CLIENT_ENABLED:true}
+
+eureka:
+  client:
+    enabled: ${EUREKA_CLIENT_ENABLED:true}
+
+gateway:
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    requests: ${RATE_LIMIT_REQUESTS:120}
+    window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
+    max-client-entries: ${RATE_LIMIT_MAX_CLIENT_ENTRIES:10000}
+  service-identity:
+    enabled: false
+
+stockastic:
+  security:
+    internal:
+      enabled: false
+
+security:
+  jwt:
+    enabled: ${JWT_ENABLED:true}

@@ -1,0 +1,158 @@
+flowchart TB
+    subgraph CLIENT[Client Layer]
+        USER[Investors and Administrators]
+        UI[React 18 + Vite<br/>Redux Toolkit, Axios, Charts]
+        PRICEWS[Multiplexed Price WebSocket]
+        NOTIFYWS[Ticket-authenticated Notification WebSocket]
+        REPORTS[Client-side PDF Reports]
+        USER --> UI
+        UI --> REPORTS
+    end
+
+    subgraph EDGE[Edge and Discovery]
+        GW[API Gateway<br/>Routing, JWT, CORS, Rate Limits]
+        REG[Eureka Service Registry]
+        GW -. discovery .-> REG
+    end
+
+    UI -->|HTTPS / REST| GW
+    UI --> PRICEWS
+    UI --> NOTIFYWS
+    PRICEWS --> GW
+    NOTIFYWS --> GW
+
+    subgraph SERVICES[Six Domain Services]
+        subgraph ID[Identity Service]
+            IDAPI[Auth and Session API]
+            PROFILE[Profile Module]
+            KYC[KYC and Admin Module]
+        end
+        subgraph MD[Market Data Service]
+            STOCK[Stock and History API]
+            INGEST[Provider REST Ingestion]
+            PROVIDERWS[Shared Provider WebSocket Connection]
+            NORMALIZE[Normalize Tick and Track Freshness]
+            SUBS[Display/Execution Subscription Manager]
+            IND[RSI / MACD Scanner]
+            MDWS[Browser Display Stream<br/>market-data.price.updated]
+            MDEXEC[Authenticated Trading Execution Stream<br/>market-data.realtime-price.updated]
+            FINAL5M[Finalized Five-minute Candle]
+            MDOUT[Finalized Candle Outbox Worker]
+        end
+        subgraph TR[Trading Service]
+            ORDER[Order Module]
+            AUTO[Alerts and Auto-sell]
+            SIP[SIP Module]
+            WATCH[Watchlist Module]
+            TRIN[Realtime Execution Price Inbox]
+            TROUT[Notification Outbox Worker]
+        end
+        subgraph PF[Portfolio Service]
+            HOLD[Holdings and P and L]
+            WALLET[Wallet and Bank Accounts]
+            RESERVE[Reservation API]
+            SETTLE[Settlement Worker]
+            PFOUT[Notification Outbox Worker]
+        end
+        subgraph NT[Notification Service]
+            NTAPI[Notification API]
+            TICKET[Single-use Ticket Service]
+            NTWS[Native Notification WebSocket]
+            NTIN[Delivery Inbox]
+        end
+        subgraph AI[Market AI Service]
+            CHAT[Question API]
+            CONTEXT[Approved Market Context]
+            SAFETY[Advisory Safety]
+        end
+    end
+
+    GW --> IDAPI
+    GW --> PROFILE
+    GW --> KYC
+    GW --> STOCK
+    GW --> ORDER
+    GW --> AUTO
+    GW --> SIP
+    GW --> WATCH
+    GW --> HOLD
+    GW --> WALLET
+    GW --> NTAPI
+    GW --> TICKET
+    GW --> CHAT
+    PRICEWS --> MDWS
+    NOTIFYWS --> NTWS
+
+    PROVIDERWS --> NORMALIZE --> SUBS
+    SUBS --> MDWS
+    SUBS --> MDEXEC
+    AUTO -. register/remove active-rule symbols .-> SUBS
+    MDEXEC --> TRIN
+    HOLD -. authenticated internal REST valuation reads .-> STOCK
+    INGEST --> FINAL5M --> MDS
+    FINAL5M --> MDOUT
+    MDOUT -. finalized-candle event .-> CANDLECONSUMERS[Approved Candle Consumers]
+    TRIN --> AUTO
+    TRIN --> ORDER
+    ORDER <-->|reserve, commit, release| RESERVE
+    AUTO --> ORDER
+    SIP --> ORDER
+    TROUT -. authenticated internal REST .-> NTIN
+    PFOUT -. authenticated internal REST .-> NTIN
+    KYC -. authenticated internal REST .-> NTIN
+    NTIN --> NTAPI
+    NTAPI --> NTWS
+    CHAT --> CONTEXT
+    CONTEXT -. read-only API .-> STOCK
+    CHAT --> SAFETY
+
+    subgraph DATA[One PostgreSQL Database - Service-owned Schemas]
+        IDS[(identity<br/>users, sessions, KYC)]
+        MDS[(market_data<br/>stocks, finalized 5m candles, indicators, outbox)]
+        TRS[(trading<br/>orders, automation, SIP, watchlists, inbox/outbox)]
+        PFS[(portfolio<br/>holdings, wallet, ledger, reservations, settlement)]
+        NTS[(notification_delivery<br/>notifications, inbox)]
+    end
+
+    subgraph CACHE[Rebuildable Redis Cache and Coordination]
+        REDIS[(Redis<br/>latest quotes, active candles,<br/>history, rankings, overview, request coordination)]
+    end
+
+    IDAPI --> IDS
+    PROFILE --> IDS
+    KYC --> IDS
+    STOCK --> MDS
+    STOCK --> REDIS
+    NORMALIZE --> REDIS
+    IND --> MDS
+    ORDER --> TRS
+    AUTO --> TRS
+    SIP --> TRS
+    WATCH --> TRS
+    TRIN --> TRS
+    TROUT --> TRS
+    HOLD --> PFS
+    WALLET --> PFS
+    RESERVE --> PFS
+    SETTLE --> PFS
+    PFOUT --> PFS
+    NTAPI --> NTS
+    NTIN --> NTS
+
+    KYC --> KFILES[Private KYC Files]
+    PROFILE --> PFILES[Controlled Profile Images]
+    STOCK --> SFILES[Controlled Stock Images]
+    PROVIDER[Licensed Market Data Provider] --> INGEST
+    PROVIDER --> PROVIDERWS
+    CHAT --> AIP[Approved AI Provider]
+
+    classDef client fill:#e8f3ff,stroke:#2878c8,stroke-width:2px,color:#12304a
+    classDef edge fill:#fff3dc,stroke:#d68b1f,stroke-width:2px,color:#4a2b08
+    classDef service fill:#eaf8f0,stroke:#24935a,stroke-width:1.5px,color:#123b27
+    classDef data fill:#f5ecff,stroke:#8951c6,stroke-width:1.5px,color:#321b4f
+    classDef external fill:#ffe9ed,stroke:#cf4660,stroke-width:1.5px,color:#4c1421
+    class USER,UI,PRICEWS,NOTIFYWS,REPORTS client
+    class GW,REG edge
+    class IDAPI,PROFILE,KYC,STOCK,INGEST,IND,MDWS,MDOUT,ORDER,AUTO,SIP,WATCH,TRIN,TROUT,HOLD,WALLET,RESERVE,SETTLE,PFOUT,NTAPI,TICKET,NTWS,NTIN,CHAT,CONTEXT,SAFETY service
+    class IDS,MDS,TRS,PFS,NTS,REDIS,KFILES,PFILES,SFILES data
+    class PROVIDER,AIP external

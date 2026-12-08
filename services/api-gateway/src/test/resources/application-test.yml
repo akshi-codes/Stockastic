@@ -1,0 +1,13 @@
+logging:
+  structured:
+    format:
+      console: logstash
+
+gateway:
+  service-identity:
+    enabled: false
+
+stockastic:
+  security:
+    internal:
+      enabled: false

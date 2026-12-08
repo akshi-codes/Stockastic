@@ -1,0 +1,12 @@
+{
+  "contractVersion": 1,
+  "safe": true,
+  "cases": [
+    {"id": "valid-service-token", "expected": "accepted", "claims": {"tokenType": "service", "serviceName": "portfolio-service", "subject": "portfolio-service", "scope": "internal", "audience": "stockastic", "issuer": "identity-service", "notExpired": true}},
+    {"id": "expired-service-token", "expected": "rejected", "claims": {"tokenType": "service", "serviceName": "portfolio-service", "subject": "portfolio-service", "scope": "internal", "audience": "stockastic", "issuer": "identity-service", "notExpired": false}},
+    {"id": "wrong-audience", "expected": "rejected", "claims": {"tokenType": "service", "serviceName": "portfolio-service", "subject": "portfolio-service", "scope": "internal", "audience": "other-system", "issuer": "identity-service", "notExpired": true}},
+    {"id": "wrong-type", "expected": "rejected", "claims": {"tokenType": "user", "serviceName": "portfolio-service", "subject": "user-opaque-id", "scope": "internal", "audience": "stockastic", "issuer": "identity-service", "notExpired": true}},
+    {"id": "wrong-caller", "expected": "rejected", "claims": {"tokenType": "service", "serviceName": "unknown-service", "subject": "unknown-service", "scope": "internal", "audience": "stockastic", "issuer": "identity-service", "notExpired": true}},
+    {"id": "insufficient-scope", "expected": "rejected", "claims": {"tokenType": "service", "serviceName": "portfolio-service", "subject": "portfolio-service", "scope": "read-only", "audience": "stockastic", "issuer": "identity-service", "notExpired": true}}
+  ]
+}

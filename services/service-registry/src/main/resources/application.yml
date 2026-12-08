@@ -1,0 +1,56 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: ${SERVICE_NAME:service-registry}
+  cloud:
+    service-registry:
+      auto-registration:
+        enabled: false
+
+server:
+  port: ${SERVICE_PORT:8761}
+  forward-headers-strategy: framework
+
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+  server:
+    enable-self-preservation: ${EUREKA_SELF_PRESERVATION:true}
+    renewal-percent-threshold: ${EUREKA_RENEWAL_PERCENT_THRESHOLD:0.85}
+    wait-time-in-ms-when-sync-empty: ${EUREKA_WAIT_TIME_WHEN_SYNC_EMPTY:300000}
+    response-cache-update-interval-ms: ${EUREKA_RESPONSE_CACHE_UPDATE_INTERVAL_MS:30000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:logstash}
+    json:
+      exclude: ${LOG_REDACT_FIELDS:password,token,secret,authorization,otp,document,bankAccount,apiKey}
+
+info:
+  app:
+    name: ${spring.application.name}
+    description: Eureka service registry

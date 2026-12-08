@@ -1,0 +1,10 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { Provider } from 'react-redux';
+import { store } from './store/store';
+import { AppRouter } from './routes/AppRouter';
+import { SessionBootstrap } from './app/SessionBootstrap';
+import './design/tokens.css';
+import './components/layout/layout.css';
+import './features/market/market.css';
+createRoot(document.getElementById('root')).render(<React.StrictMode><Provider store={store}><SessionBootstrap><AppRouter /></SessionBootstrap></Provider></React.StrictMode>);

@@ -1,0 +1,1 @@
+export function Confirmation({ title = 'Confirm action', effect, onConfirm, onCancel }) { return <dialog open aria-labelledby="confirmation-title"><h2 id="confirmation-title">{title}</h2><p>{effect}</p><button onClick={onCancel}>Cancel</button><button onClick={onConfirm}>Confirm</button></dialog>; }

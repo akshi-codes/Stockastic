@@ -1,0 +1,713 @@
+erDiagram
+    classDef identity fill:#c6dcff,stroke:#305bab
+    classDef market fill:#adf0c7,stroke:#087429
+    classDef trading fill:#f8d3af,stroke:#9b4a07
+    classDef portfolio fill:#ffff99,stroke:#cc0000
+    classDef notification fill:#ffd8f4,stroke:#af3fb9
+    classDef marketAi fill:#c3faf5,stroke:#187574
+
+    %% =====================================================
+    %% STOCKASTIC CONSOLIDATED SYSTEM ERD
+    %% PostgreSQL schemas:
+    %% identity, market_data, trading,
+    %% portfolio, notification_delivery
+    %%
+    %% Cross-service relationships are logical API/event links.
+    %% They are not cross-schema foreign keys.
+    %% =====================================================
+
+
+    %% =====================================================
+    %% Identity Service | schema: identity
+    %% =====================================================
+
+    IDENTITY_ROLE ||--o{ IDENTITY_USER : assigns
+    IDENTITY_USER ||--o{ IDENTITY_REFRESH_SESSION : owns
+    IDENTITY_USER ||--o{ IDENTITY_KYC_SUBMISSION : submits
+    IDENTITY_KYC_SUBMISSION ||--o{ IDENTITY_KYC_REVIEW : receives
+    IDENTITY_USER ||--o{ IDENTITY_ACCOUNT_CONSENT : gives
+    IDENTITY_USER ||--o{ IDENTITY_AUDIT_LOG : acts_in
+    IDENTITY_USER ||--o| IDENTITY_USER_PROFILE : has_profile
+    IDENTITY_USER ||--o{ IDENTITY_USER_ADDRESS : has_addresses
+
+    IDENTITY_ROLE {
+        uuid role_id PK
+        enum role_name UK
+    }
+
+    IDENTITY_USER {
+        uuid user_id PK
+        uuid role_id FK
+        varchar email UK
+        varchar mobile UK
+        varchar password_hash
+        enum status
+        timestamptz last_login_at
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz deleted_at
+    }
+
+    IDENTITY_USER_PROFILE {
+        uuid user_id PK,FK
+        varchar full_name
+        varchar user_name
+        varchar father_name
+        date date_of_birth
+        varchar profile_image_path
+        timestamptz updated_at
+    }
+
+    IDENTITY_USER_ADDRESS {
+        uuid address_id PK
+        uuid user_id FK
+        varchar address_line_1
+        varchar city
+        varchar state
+        varchar postal_code
+        varchar country
+        boolean is_primary
+        timestamptz updated_at
+    }
+
+    IDENTITY_REFRESH_SESSION {
+        uuid session_id PK
+        uuid user_id FK
+        varchar token_hash
+        timestamptz expires_at
+        timestamptz revoked_at
+        timestamptz created_at
+    }
+
+    IDENTITY_KYC_SUBMISSION {
+        uuid kyc_submission_id PK
+        uuid user_id FK
+        varchar pan_number_hash
+        varchar pan_number_masked
+        varchar aadhaar_number_masked
+        varchar pan_verification_status
+        varchar aadhaar_verification_status
+        varchar pan_aadhaar_match_status
+        varchar status
+        varchar face_verification_status
+        varchar esign_status
+        int attempt_number
+        varchar rejection_reason
+        timestamptz submitted_at
+        timestamptz reviewed_at
+    }
+
+    IDENTITY_KYC_REVIEW {
+        uuid kyc_review_id PK
+        uuid kyc_submission_id FK
+        uuid reviewer_user_id FK
+        varchar decision
+        varchar reason
+        timestamptz reviewed_at
+    }
+
+    IDENTITY_ACCOUNT_CONSENT {
+        uuid consent_id PK
+        uuid user_id FK
+        varchar consent_type
+        varchar document_version
+        timestamptz accepted_at
+    }
+
+
+    %% =====================================================
+    %% Market Data Service | schema: market_data
+    %%
+    %% PostgreSQL stores:
+    %% - stock master data
+    %% - finalized five-minute candles
+    %% - reliable market events
+    %% - audit records
+    %%
+    %% Redis stores:
+    %% - quote:latest:{stock_id}
+    %% - candle:active:{stock_id}:5m
+    %% - history:{stock_id}:{range}:{interval}
+    %%
+    %% Redis structures are temporary cache structures with TTL.
+    %% They are not relational tables and have no foreign keys.
+    %% =====================================================
+
+    MARKET_STOCK ||--o{ MARKET_5M_CANDLE : contains
+    MARKET_5M_CANDLE ||--o{ MARKET_PRICE_OUTBOX : publishes
+    MARKET_STOCK ||--o{ MARKET_PRICE_OUTBOX : generates
+    MARKET_STOCK ||--o{ MARKET_AUDIT_LOG : audited_in
+
+    MARKET_STOCK {
+        uuid stock_id PK
+        varchar provider_instrument_code UK
+        varchar symbol
+        varchar name
+        varchar exchange
+        varchar market
+        varchar sector
+        varchar currency
+        varchar instrument_type
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    MARKET_5M_CANDLE {
+        uuid candle_id PK
+        uuid stock_id FK
+        timestamptz candle_start
+        timestamptz candle_end
+        decimal open_price
+        decimal high_price
+        decimal low_price
+        decimal close_price
+        bigint volume
+        decimal rsi_14
+        decimal macd
+        decimal macd_signal
+        decimal macd_histogram
+        varchar indicator_version
+        timestamptz provider_last_timestamp
+        timestamptz persisted_at
+        timestamptz updated_at
+    }
+
+    %% MARKET_5M_CANDLE constraints/indexes:
+    %% UNIQUE(stock_id, candle_start)
+    %% INDEX(stock_id, candle_start DESC)
+    %% Finalized five-minute candles only; active display candles remain in Redis.
+
+    MARKET_PRICE_OUTBOX {
+        uuid event_id PK
+        uuid stock_id FK
+        uuid candle_id FK
+        varchar event_type
+        int schema_version
+        jsonb payload
+        uuid correlation_id
+        varchar delivery_status
+        int retry_count
+        timestamptz next_retry_at
+        timestamptz created_at
+        timestamptz delivered_at
+    }
+
+    MARKET_AUDIT_LOG {
+        uuid audit_id PK
+        varchar service_name
+        int schema_version
+        varchar actor_type
+        uuid actor_id
+        varchar action
+        varchar entity_type
+        uuid entity_id
+        varchar outcome
+        varchar reason_code
+        uuid correlation_id
+        varchar trace_id
+        varchar request_id
+        jsonb before_data
+        jsonb after_data
+        jsonb metadata
+        timestamptz occurred_at
+    }
+
+
+    %% =====================================================
+    %% Trading Service | schema: trading
+    %% =====================================================
+
+    TRADING_ORDER ||--o{ TRADING_ORDER_FILL : fills
+    TRADING_ORDER ||--o{ TRADING_ORDER_STATUS_HISTORY : transitions
+    TRADING_ORDER ||--o| TRADING_ORDER_IDEMPOTENCY : protected_by
+
+    TRADING_WATCHLIST ||--o{ TRADING_WATCHLIST_ITEM : contains
+
+    TRADING_PRICE_EVENT_INBOX ||--o{ TRADING_ALERT_TRIGGER : evaluates
+    TRADING_PRICE_ALERT ||--o{ TRADING_ALERT_TRIGGER : triggers
+
+    TRADING_PRICE_EVENT_INBOX ||--o{ TRADING_AUTO_SELL_TRIGGER : evaluates
+    TRADING_AUTO_SELL_RULE ||--o{ TRADING_AUTO_SELL_TRIGGER : triggers
+
+    TRADING_ORDER ||--o{ TRADING_AUTO_SELL_TRIGGER : generated_order
+
+    TRADING_SIP_PLAN ||--o{ TRADING_SIP_EXECUTION : schedules
+    TRADING_ORDER ||--o{ TRADING_SIP_EXECUTION : generated_order
+
+    TRADING_ORDER ||--o{ TRADING_NOTIFICATION_OUTBOX : publishes
+    TRADING_ORDER ||--o{ TRADING_AUDIT_LOG : audited_in
+
+    TRADING_ORDER {
+        uuid order_id PK
+        uuid user_id
+        uuid stock_id
+        varchar order_side
+        varchar order_type
+        decimal quantity
+        decimal limit_price
+        decimal indicative_price
+        decimal estimated_amount
+        decimal charges
+        varchar order_status
+        varchar market_session_status
+        uuid reservation_id
+        varchar idempotency_key UK
+        varchar rejection_reason
+        timestamptz placed_at
+        timestamptz executed_at
+        timestamptz updated_at
+    }
+
+    TRADING_ORDER_FILL {
+        uuid fill_id PK
+        uuid order_id FK
+        decimal filled_quantity
+        decimal execution_price
+        decimal charges
+        timestamptz filled_at
+    }
+
+    TRADING_ORDER_STATUS_HISTORY {
+        uuid status_history_id PK
+        uuid order_id FK
+        varchar previous_status
+        varchar new_status
+        varchar reason
+        varchar changed_by_type
+        uuid changed_by_id
+        timestamptz changed_at
+    }
+
+    TRADING_ORDER_IDEMPOTENCY {
+        uuid idempotency_id PK
+        uuid user_id
+        varchar idempotency_key UK
+        uuid order_id FK
+        varchar request_hash
+        varchar status
+        timestamptz expires_at
+    }
+
+    TRADING_WATCHLIST {
+        uuid watchlist_id PK
+        uuid user_id
+        varchar watchlist_name
+        timestamptz created_at
+        timestamptz deleted_at
+    }
+
+    TRADING_WATCHLIST_ITEM {
+        uuid watchlist_item_id PK
+        uuid watchlist_id FK
+        uuid stock_id
+        timestamptz added_at
+    }
+
+    TRADING_PRICE_ALERT {
+        uuid alert_id PK
+        uuid user_id
+        uuid stock_id
+        varchar direction
+        decimal target_price
+        varchar alert_status
+        decimal triggered_price
+        timestamptz triggered_at
+    }
+
+    TRADING_ALERT_TRIGGER {
+        uuid alert_trigger_id PK
+        uuid alert_id FK
+        uuid price_event_id FK
+        decimal observed_price
+        varchar trigger_status
+        varchar failure_reason
+        timestamptz observed_at
+    }
+
+    TRADING_AUTO_SELL_RULE {
+        uuid auto_sell_rule_id PK
+        uuid user_id
+        uuid stock_id
+        decimal quantity
+        decimal target_price
+        decimal stop_loss_price
+        varchar rule_status
+    }
+
+    TRADING_AUTO_SELL_TRIGGER {
+        uuid auto_sell_trigger_id PK
+        uuid auto_sell_rule_id FK
+        uuid price_event_id FK
+        uuid generated_order_id FK
+        decimal observed_price
+        varchar trigger_status
+        timestamptz observed_at
+    }
+
+    TRADING_SIP_PLAN {
+        uuid sip_plan_id PK
+        uuid user_id
+        uuid stock_id
+        decimal amount
+        decimal quantity
+        varchar frequency
+        date next_run_date
+        varchar plan_status
+    }
+
+    TRADING_SIP_EXECUTION {
+        uuid sip_execution_id PK
+        uuid sip_plan_id FK
+        uuid generated_order_id FK
+        date scheduled_for
+        varchar execution_status
+        varchar failure_reason
+        timestamptz attempted_at
+    }
+
+    TRADING_PRICE_EVENT_INBOX {
+        uuid price_event_id PK
+        uuid source_event_id UK
+        uuid stock_id
+        uuid candle_id
+        decimal observed_price
+        timestamptz price_timestamp
+        varchar event_type
+        varchar processing_status
+        int retry_count
+    }
+
+    TRADING_NOTIFICATION_OUTBOX {
+        uuid outbox_id PK
+        uuid user_id
+        varchar event_type
+        uuid aggregate_id
+        int schema_version
+        jsonb payload
+        uuid correlation_id
+        varchar delivery_status
+        int retry_count
+    }
+
+    TRADING_AUDIT_LOG {
+        uuid audit_id PK
+        varchar service_name
+        int schema_version
+        varchar actor_type
+        uuid actor_id
+        varchar action
+        varchar entity_type
+        uuid entity_id
+        varchar outcome
+        varchar reason_code
+        uuid correlation_id
+        varchar trace_id
+        varchar request_id
+        jsonb before_data
+        jsonb after_data
+        jsonb metadata
+        timestamptz occurred_at
+    }
+
+
+    %% =====================================================
+    %% Portfolio Service | schema: portfolio
+    %% =====================================================
+
+    PORTFOLIO_ACCOUNT ||--|| PORTFOLIO_WALLET : owns
+    PORTFOLIO_ACCOUNT ||--o{ PORTFOLIO_HOLDING : contains
+    PORTFOLIO_ACCOUNT ||--o{ PORTFOLIO_BANK_ACCOUNT : links
+
+    PORTFOLIO_WALLET ||--o{ PORTFOLIO_FUND_RESERVATION : reserves
+    PORTFOLIO_HOLDING ||--o{ PORTFOLIO_SHARE_RESERVATION : reserves
+    PORTFOLIO_WALLET ||--o{ PORTFOLIO_WALLET_LEDGER : records
+    PORTFOLIO_HOLDING ||--o{ PORTFOLIO_REALIZED_PNL : realizes
+    PORTFOLIO_WALLET ||--o{ PORTFOLIO_SETTLEMENT : settles
+
+    PORTFOLIO_ACCOUNT ||--o{ PORTFOLIO_OUTBOX_EVENT : publishes
+    PORTFOLIO_ACCOUNT ||--o{ PORTFOLIO_AUDIT_LOG : audited_in
+
+    PORTFOLIO_ACCOUNT {
+        uuid portfolio_id PK
+        uuid user_id UK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    PORTFOLIO_WALLET {
+        uuid wallet_id PK
+        uuid portfolio_id FK
+        decimal available_balance
+        decimal locked_balance
+        varchar currency
+        timestamptz updated_at
+    }
+
+    PORTFOLIO_HOLDING {
+        uuid holding_id PK
+        uuid portfolio_id FK
+        uuid stock_id
+        decimal total_quantity
+        decimal locked_quantity
+        decimal average_price
+        decimal realized_pnl_total
+        timestamptz updated_at
+    }
+
+    PORTFOLIO_FUND_RESERVATION {
+        uuid fund_reservation_id PK
+        uuid wallet_id FK
+        uuid order_id
+        decimal amount
+        varchar status
+        varchar idempotency_key UK
+        timestamptz committed_at
+        timestamptz released_at
+    }
+
+    PORTFOLIO_SHARE_RESERVATION {
+        uuid share_reservation_id PK
+        uuid holding_id FK
+        uuid order_id
+        decimal quantity
+        varchar status
+        varchar idempotency_key UK
+        timestamptz committed_at
+        timestamptz released_at
+    }
+
+    PORTFOLIO_WALLET_LEDGER {
+        uuid ledger_id PK
+        uuid wallet_id FK
+        uuid order_id
+        uuid settlement_id FK
+        varchar transaction_type
+        decimal amount
+        decimal available_balance_after
+        decimal locked_balance_after
+        varchar status
+        varchar reference_id
+        varchar idempotency_key UK
+        timestamptz created_at
+    }
+
+    PORTFOLIO_BANK_ACCOUNT {
+        uuid bank_account_id PK
+        uuid portfolio_id FK
+        varchar account_number_masked
+        varchar account_number_hash
+        varchar bank_name
+        varchar ifsc_code
+        boolean primary_account
+        varchar status
+    }
+
+    PORTFOLIO_REALIZED_PNL {
+        uuid pnl_id PK
+        uuid holding_id FK
+        uuid order_id
+        decimal quantity_sold
+        decimal average_buy_price
+        decimal selling_price
+        decimal charges
+        decimal realized_pnl
+        varchar idempotency_key UK
+    }
+
+    PORTFOLIO_SETTLEMENT {
+        uuid settlement_id PK
+        uuid wallet_id FK
+        uuid order_id
+        decimal amount
+        varchar status
+        timestamptz eligible_at
+        timestamptz settled_at
+        varchar idempotency_key UK
+    }
+
+    PORTFOLIO_OUTBOX_EVENT {
+        uuid event_id PK
+        varchar aggregate_type
+        uuid aggregate_id
+        varchar event_type
+        int schema_version
+        jsonb payload
+        uuid correlation_id
+        varchar delivery_status
+        int retry_count
+    }
+
+    PORTFOLIO_AUDIT_LOG {
+        uuid audit_id PK
+        varchar service_name
+        int schema_version
+        varchar actor_type
+        uuid actor_id
+        varchar action
+        varchar entity_type
+        uuid entity_id
+        varchar outcome
+        varchar reason_code
+        uuid correlation_id
+        varchar trace_id
+        varchar request_id
+        jsonb before_data
+        jsonb after_data
+        jsonb metadata
+        timestamptz occurred_at
+    }
+
+
+    %% =====================================================
+    %% Notification Service | schema: notification_delivery
+    %% =====================================================
+
+    NOTIFICATION_DELIVERY_INBOX ||--o{ NOTIFICATION_MESSAGE : materializes
+    NOTIFICATION_MESSAGE ||--o{ NOTIFICATION_AUDIT_LOG : audited_in
+
+    NOTIFICATION_MESSAGE {
+        uuid notification_id PK
+        uuid user_id
+        varchar category
+        varchar message
+        uuid related_entity_id
+        boolean read_flag
+        timestamptz created_at
+        timestamptz read_at
+        timestamptz deleted_at
+    }
+
+    NOTIFICATION_DELIVERY_INBOX {
+        uuid inbox_id PK
+        uuid source_event_id UK
+        varchar source_service
+        varchar event_type
+        int schema_version
+        uuid correlation_id
+        jsonb payload
+        varchar processing_status
+        int retry_count
+        timestamptz received_at
+    }
+
+    NOTIFICATION_WS_TICKET {
+        uuid ticket_id PK
+        uuid user_id
+        varchar ticket_hash UK
+        timestamptz expires_at
+        timestamptz consumed_at
+    }
+
+    NOTIFICATION_AUDIT_LOG {
+        uuid audit_id PK
+        varchar service_name
+        int schema_version
+        varchar actor_type
+        uuid actor_id
+        varchar action
+        varchar entity_type
+        uuid entity_id
+        varchar outcome
+        varchar reason_code
+        uuid correlation_id
+        varchar trace_id
+        varchar request_id
+        jsonb before_data
+        jsonb after_data
+        jsonb metadata
+        timestamptz occurred_at
+    }
+
+
+    %% =====================================================
+    %% Mock External Verification Provider
+    %% =====================================================
+
+    MOCK_KYC_PROVIDER_RECORD {
+        varchar pan_number_hash PK
+        varchar full_name
+        date date_of_birth
+        varchar father_name
+        varchar aadhaar_number_masked
+        varchar address_line_1
+        varchar city
+        varchar state
+        varchar postal_code
+        varchar country
+        varchar bank_name
+        varchar bank_account_number_masked
+        varchar ifsc_code
+    }
+
+
+    %% =====================================================
+    %% Market AI Service | future | read-only
+    %% =====================================================
+
+    MARKET_AI_CONTEXT_VIEW {
+        uuid stock_id
+        varchar source_contract_version
+        varchar permission_scope
+        timestamptz retrieved_at
+        string ownership "READ ONLY NO WRITE SCHEMA"
+    }
+
+
+    %% =====================================================
+    %% Cross-service logical references
+    %% =====================================================
+
+    IDENTITY_USER ||--o{ PORTFOLIO_ACCOUNT : "logical user_id via API"
+    IDENTITY_USER ||--o{ TRADING_ORDER : "logical user_id via API"
+    IDENTITY_USER ||--o{ TRADING_WATCHLIST : "logical user_id via API"
+    IDENTITY_USER ||--o{ TRADING_PRICE_ALERT : "logical user_id via API"
+    IDENTITY_USER ||--o{ TRADING_AUTO_SELL_RULE : "logical user_id via API"
+    IDENTITY_USER ||--o{ TRADING_SIP_PLAN : "logical user_id via API"
+    IDENTITY_USER ||--o{ NOTIFICATION_MESSAGE : "logical user_id via event"
+
+    MARKET_STOCK ||--o{ TRADING_ORDER : "logical stock_id via API"
+    MARKET_STOCK ||--o{ TRADING_WATCHLIST_ITEM : "logical stock_id via API"
+    MARKET_STOCK ||--o{ TRADING_PRICE_ALERT : "logical stock_id via API"
+    MARKET_STOCK ||--o{ TRADING_AUTO_SELL_RULE : "logical stock_id via API"
+    MARKET_STOCK ||--o{ TRADING_SIP_PLAN : "logical stock_id via API"
+    MARKET_STOCK ||--o{ PORTFOLIO_HOLDING : "logical stock_id read model"
+
+    MARKET_PRICE_OUTBOX ||--o| TRADING_PRICE_EVENT_INBOX : "finalized candle event delivery only"
+    MARKET_STOCK ||--o{ MARKET_AI_CONTEXT_VIEW : "approved read-only context"
+
+    TRADING_ORDER ||--o{ PORTFOLIO_FUND_RESERVATION : "logical order_id reserve"
+    TRADING_ORDER ||--o{ PORTFOLIO_SHARE_RESERVATION : "logical order_id reserve"
+    TRADING_ORDER ||--o{ PORTFOLIO_WALLET_LEDGER : "logical order_id commit"
+    TRADING_ORDER ||--o{ PORTFOLIO_REALIZED_PNL : "logical order_id sell"
+    TRADING_ORDER ||--o{ PORTFOLIO_SETTLEMENT : "logical order_id settle"
+
+    TRADING_NOTIFICATION_OUTBOX ||--o| NOTIFICATION_DELIVERY_INBOX : "durable delivery"
+    PORTFOLIO_OUTBOX_EVENT ||--o| NOTIFICATION_DELIVERY_INBOX : "durable delivery"
+
+
+    %% =====================================================
+    %% Styling
+    %% =====================================================
+
+    class IDENTITY_ROLE,IDENTITY_USER,IDENTITY_USER_PROFILE,IDENTITY_USER_ADDRESS,IDENTITY_REFRESH_SESSION identity
+    class IDENTITY_KYC_SUBMISSION,IDENTITY_KYC_REVIEW,IDENTITY_ACCOUNT_CONSENT,IDENTITY_AUDIT_LOG identity
+
+    class MARKET_STOCK,MARKET_5M_CANDLE,MARKET_PRICE_OUTBOX,MARKET_AUDIT_LOG market
+
+    class TRADING_ORDER,TRADING_ORDER_FILL,TRADING_ORDER_STATUS_HISTORY trading
+    class TRADING_ORDER_IDEMPOTENCY,TRADING_WATCHLIST,TRADING_WATCHLIST_ITEM trading
+    class TRADING_PRICE_ALERT,TRADING_ALERT_TRIGGER,TRADING_AUTO_SELL_RULE trading
+    class TRADING_AUTO_SELL_TRIGGER,TRADING_SIP_PLAN,TRADING_SIP_EXECUTION trading
+    class TRADING_PRICE_EVENT_INBOX,TRADING_NOTIFICATION_OUTBOX,TRADING_AUDIT_LOG trading
+
+    class PORTFOLIO_ACCOUNT,PORTFOLIO_WALLET,PORTFOLIO_HOLDING portfolio
+    class PORTFOLIO_FUND_RESERVATION,PORTFOLIO_SHARE_RESERVATION,PORTFOLIO_WALLET_LEDGER portfolio
+    class PORTFOLIO_BANK_ACCOUNT,PORTFOLIO_REALIZED_PNL portfolio
+    class PORTFOLIO_SETTLEMENT,PORTFOLIO_OUTBOX_EVENT,PORTFOLIO_AUDIT_LOG portfolio
+
+    class NOTIFICATION_MESSAGE,NOTIFICATION_DELIVERY_INBOX,NOTIFICATION_WS_TICKET notification
+    class NOTIFICATION_AUDIT_LOG notification
+
+    class MARKET_AI_CONTEXT_VIEW marketAi
+    class MOCK_KYC_PROVIDER_RECORD identity

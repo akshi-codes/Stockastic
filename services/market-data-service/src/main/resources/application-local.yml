@@ -1,0 +1,39 @@
+spring:
+  cloud:
+    discovery:
+      enabled: false
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+
+stockastic:
+  quote:
+    # Quote retrieval must fail closed in a Redis-free local profile; later quote
+    # orchestration uses this flag to reject requests before any provider call.
+    redis-available: false
+  security:
+    scaffold-mode: true
+    gateway-identity:
+      enabled: false
+    internal:
+      enabled: false
+  discovery:
+    enabled: false
+  importer:
+    enabled: false
+    source: classpath:stock-catalog/stock-universe-200.json
+    approved-provider: yahoo
+    initial-catalog-size: 200
+    processing:
+      batch-size: 50
+      row-timeout-seconds: 30
+eureka:
+  client:
+    enabled: false
+
+logging:
+  structured:
+    format:
+      console: logstash

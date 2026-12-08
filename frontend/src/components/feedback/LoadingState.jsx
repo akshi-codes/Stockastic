@@ -1,0 +1,3 @@
+import { LoaderCircle } from 'lucide-react';
+import { cn } from '@/lib/utils';
+export function LoadingState({ label = 'Loading', description = 'Please wait.', className }) { return <section role="status" aria-live="polite" className={cn('flex min-h-32 flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-subtle)] p-6 text-center', className)}><LoaderCircle className="size-6 animate-spin text-[var(--color-brand-solid-blue)]" /><h2 className="text-sm font-bold">{label}</h2>{description && <p className="text-sm text-[var(--color-text-secondary)]">{description}</p>}</section>; }

@@ -1,0 +1,9 @@
+{
+  "stockId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  "exists": true,
+  "active": true,
+  "supported": true,
+  "tradable": false,
+  "freshness": "LIVE",
+  "evaluatedAtUtc": "2026-09-16T00:00:00Z"
+}

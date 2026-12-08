@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.stockastic</groupId>
+    <artifactId>stockastic-platform</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>Stockastic Platform</name>
+    <description>Parent build descriptor for the Stockastic services.</description>
+
+    <modules>
+        <module>services/service-registry</module>
+        <module>services/identity-service</module>
+        <module>services/market-data-service</module>
+        <module>services/trading-service</module>
+        <module>services/api-gateway</module>
+        <module>services/notification-service</module>
+        <module>services/market-ai-service</module>
+        <module>services/portfolio-service</module>
+    </modules>
+</project>

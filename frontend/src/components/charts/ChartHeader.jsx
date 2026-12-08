@@ -1,0 +1,2 @@
+import { cn } from '@/lib/utils';
+export function ChartHeader({ title, description, actions, className }) { return <header className={cn('mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between', className)}><div>{title && <h3 className="text-sm font-bold">{title}</h3>}{description && <p className="mt-1 text-xs text-[var(--color-text-secondary)]">{description}</p>}</div>{actions && <div className="flex gap-2">{actions}</div>}</header>; }

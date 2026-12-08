@@ -1,0 +1,177 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: ${SERVICE_NAME:market-data-service}
+  profiles:
+    default: local
+  cloud:
+    discovery:
+      enabled: ${DISCOVERY_ENABLED:true}
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  flyway:
+    enabled: ${FLYWAY_ENABLED:false}
+    schemas: ${OWNED_SCHEMA:market_data}
+  cache:
+    type: caffeine
+  mvc:
+    problemdetails:
+      enabled: true
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+
+server:
+  port: ${SERVICE_PORT:8082}
+  forward-headers-strategy: framework
+
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    register-with-eureka: ${EUREKA_REGISTER_WITH_EUREKA:true}
+    fetch-registry: ${EUREKA_FETCH_REGISTRY:true}
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    healthcheck:
+      enabled: ${EUREKA_HEALTHCHECK_ENABLED:true}
+    registry-fetch-interval-seconds: ${EUREKA_REGISTRY_FETCH_INTERVAL_SECONDS:30}
+    initial-instance-info-replication-interval-seconds: ${EUREKA_INITIAL_REPLICATION_INTERVAL_SECONDS:10}
+  instance:
+    instance-id: ${EUREKA_INSTANCE_ID:${spring.application.name}:${server.port}}
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+    ip-address: ${EUREKA_INSTANCE_IP_ADDRESS:}
+    prefer-ip-address: ${EUREKA_PREFER_IP_ADDRESS:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:logstash}
+    json:
+      exclude: ${LOG_REDACT_FIELDS:password,token,secret,authorization,otp,document,bankAccount,apiKey}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+stockastic:
+  service:
+    name: ${SERVICE_NAME:market-data-service}
+    display-name: ${SERVICE_DISPLAY_NAME:Market Data Service}
+    owned-schema: ${OWNED_SCHEMA:market_data}
+    responsibilities: ${SERVICE_RESPONSIBILITIES:Stock master, prices, price history, technical indicators, rankings, external market-data provider integration, stock-image metadata, native price WebSocket support, and market-price outbox processing}
+  gateway:
+    base-url: ${GATEWAY_BASE_URL:http://localhost:8080}
+    public-access: gateway-only
+  security:
+    jwt:
+      enabled: ${JWT_ENABLED:true}
+      issuer-uri: ${JWT_ISSUER_URI:http://localhost:8080}
+      jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8080/.well-known/jwks.json}
+      audience: ${JWT_AUDIENCE:stockastic}
+    internal:
+      enabled: ${INTERNAL_AUTH_ENABLED:true}
+      header-name: ${INTERNAL_AUTH_HEADER:X-Internal-Service-Token}
+      issuer-uri: ${INTERNAL_AUTH_ISSUER_URI:http://localhost:8080}
+      jwk-set-uri: ${INTERNAL_AUTH_JWK_SET_URI:http://localhost:8081/.well-known/jwks.json}
+      audience: ${INTERNAL_AUTH_AUDIENCE:stockastic}
+      service-name: ${SERVICE_NAME:market-data-service}
+      token-ttl: ${INTERNAL_AUTH_TOKEN_TTL:60s}
+      allowed-callers: ${INTERNAL_AUTH_ALLOWED_CALLERS:api-gateway,trading-service,portfolio-service}
+    gateway-identity:
+      enabled: ${GATEWAY_SERVICE_IDENTITY_ENABLED:true}
+      header-name: ${GATEWAY_REQUEST_HEADER:X-Gateway-Request}
+      service-name: ${GATEWAY_SERVICE_NAME:api-gateway}
+      token: ${GATEWAY_REQUEST_TOKEN:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:8080}
+  provider:
+    enabled: ${MARKET_DATA_PROVIDER_ENABLED:false}
+    base-url: ${MARKET_DATA_PROVIDER_BASE_URL:}
+    api-key: ${MARKET_DATA_PROVIDER_API_KEY:}
+  quote:
+    redis-available: ${MARKET_DATA_QUOTE_REDIS_AVAILABLE:true}
+    cache:
+      fresh-ttl: ${MARKET_DATA_QUOTE_FRESH_TTL:60s}
+      delayed-threshold: ${MARKET_DATA_QUOTE_DELAYED_THRESHOLD:5m}
+      stale-retention: ${MARKET_DATA_QUOTE_STALE_RETENTION:15m}
+    refresh:
+      hard-timeout: ${MARKET_DATA_QUOTE_REFRESH_HARD_TIMEOUT:8s}
+      flight-wait: ${MARKET_DATA_QUOTE_FLIGHT_WAIT:8s}
+      flight-lease: ${MARKET_DATA_QUOTE_FLIGHT_LEASE:10s}
+      provider-cooldown: ${MARKET_DATA_QUOTE_REFRESH_COOLDOWN:60s}
+    provider:
+      base-url: ${MARKET_DATA_QUOTE_PROVIDER_BASE_URL:https://query1.finance.yahoo.com}
+      timeout: ${MARKET_DATA_QUOTE_PROVIDER_TIMEOUT:3s}
+      retries: ${MARKET_DATA_QUOTE_PROVIDER_RETRIES:1}
+      retry-backoff-cap: ${MARKET_DATA_QUOTE_RETRY_BACKOFF_CAP:1s}
+      requests-per-second: ${MARKET_DATA_QUOTE_REQUESTS_PER_SECOND:2}
+      max-concurrency: ${MARKET_DATA_QUOTE_MAX_CONCURRENCY:4}
+      circuit-failure-threshold: ${MARKET_DATA_QUOTE_CIRCUIT_FAILURE_THRESHOLD:5}
+      circuit-open-duration: ${MARKET_DATA_QUOTE_CIRCUIT_OPEN_DURATION:30s}
+  file:
+    enabled: ${FILE_STORAGE_ENABLED:false}
+    image-directory: ${FILE_IMAGE_DIRECTORY:./var/market-data/images}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:false}
+    requests-per-minute: ${RATE_LIMIT_REQUESTS_PER_MINUTE:60}
+    burst-capacity: ${RATE_LIMIT_BURST_CAPACITY:20}
+  schedule:
+    enabled: ${SCHEDULE_ENABLED:false}
+    price-refresh-cron: ${PRICE_REFRESH_CRON:0 */5 * * * *}
+  discovery:
+    enabled: ${DISCOVERY_ENABLED:${EUREKA_ENABLED:false}}
+    eureka-url: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    instance-id: ${EUREKA_INSTANCE_ID:${spring.application.name}:${server.port}}
+    pagination:
+      default-page-size: ${MARKET_DATA_DISCOVERY_DEFAULT_PAGE_SIZE:20}
+      max-page-size: ${MARKET_DATA_DISCOVERY_MAX_PAGE_SIZE:100}
+  observability:
+    correlation-header: ${CORRELATION_ID_HEADER:X-Correlation-Id}
+    structured-logging: ${STRUCTURED_LOGGING_ENABLED:true}
+  websocket:
+    price-path: ${WEBSOCKET_PRICE_PATH:/ws/v1/market/prices}
+    native-support: ${WEBSOCKET_NATIVE_SUPPORT:true}
+  importer:
+    enabled: ${STOCK_IMPORT_ENABLED:false}
+    source: ${STOCK_IMPORT_SOURCE:classpath:stock-catalog/stock-universe-200.json}
+    approved-provider: ${STOCK_IMPORT_APPROVED_PROVIDER:yahoo}
+    initial-catalog-size: ${STOCK_IMPORT_INITIAL_CATALOG_SIZE:200}
+    processing:
+      batch-size: ${STOCK_IMPORT_BATCH_SIZE:50}
+      row-timeout-seconds: ${STOCK_IMPORT_ROW_TIMEOUT_SECONDS:30}
+  database:
+    url: ${DB_URL:}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+    schema: ${OWNED_SCHEMA:market_data}
+  delivery:
+    producer-worker:
+      enabled: ${MARKET_DATA_PRODUCER_WORKER_ENABLED:false}

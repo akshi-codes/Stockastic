@@ -1,0 +1,2 @@
+import { formatDate, formatDateTime, formatRelativeDate, isValidDate } from '@/lib/dateUtils';
+export function DateDisplay({ value, dateTime = false, relative = false, className }) { const display = relative ? formatRelativeDate(value) : dateTime ? formatDateTime(value) : formatDate(value); return <time dateTime={value && isValidDate(value) ? new Date(value).toISOString() : undefined} className={className} title={dateTime ? formatDateTime(value) : undefined}>{display}</time>; }

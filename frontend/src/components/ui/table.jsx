@@ -1,0 +1,10 @@
+import { cn } from '@/lib/utils';
+const Table = ({ className, ...props }) => <div data-slot="table-container" className="relative w-full overflow-auto"><table data-slot="table" className={cn('w-full caption-bottom text-sm', className)} {...props} /></div>;
+const TableHeader = ({ className, ...props }) => <thead className={cn('[&_tr]:border-b [&_tr]:border-[var(--color-border-subtle)]', className)} {...props} />;
+const TableBody = ({ className, ...props }) => <tbody className={cn('[&_tr:last-child]:border-0', className)} {...props} />;
+const TableFooter = ({ className, ...props }) => <tfoot className={cn('border-t border-[var(--color-border-subtle)] bg-[var(--color-solid-blue-10)] font-bold [&>tr]:last:border-b-0', className)} {...props} />;
+const TableRow = ({ className, ...props }) => <tr className={cn('border-b border-[var(--color-border-subtle)] transition-colors hover:bg-[var(--color-solid-blue-10)] data-[state=selected]:bg-[var(--color-solid-blue-10)]', className)} {...props} />;
+const TableHead = ({ className, ...props }) => <th className={cn('h-10 px-3 text-left align-middle text-xs font-bold text-[var(--color-text-secondary)] [&:has([role=checkbox])]:pr-0', className)} {...props} />;
+const TableCell = ({ className, ...props }) => <td className={cn('p-3 align-middle [&:has([role=checkbox])]:pr-0', className)} {...props} />;
+const TableCaption = ({ className, ...props }) => <caption className={cn('mt-4 text-sm text-[var(--color-text-secondary)]', className)} {...props} />;
+export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption };

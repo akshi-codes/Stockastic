@@ -1,0 +1,131 @@
+{
+  "contractVersion": 1,
+  "ingressRoute": "POST /internal/v1/{consumer}/inbox/events",
+  "requestDto": "DeliveryEnvelopeV1",
+  "requiredHeaders": [
+    "X-Internal-Service-Token",
+    "X-Correlation-Id",
+    "X-Deadline-At"
+  ],
+  "acknowledgementFields": [
+    "eventId",
+    "schemaVersion",
+    "correlationId",
+    "acceptedAtUtc",
+    "deliveryStatus"
+  ],
+  "destinationValidation": {
+    "routeConsumerMustMatchAuthenticatedReceiver": true,
+    "envelopeDestinationMustMatchAuthenticatedReceiver": true,
+    "routeAndEnvelopeDestinationMustAgree": true,
+    "mismatchClassification": "non-retryable",
+    "mismatchProducesBusinessEffect": false,
+    "mismatchCases": [
+      "route-consumer-does-not-match-receiver",
+      "envelope-destination-does-not-match-receiver",
+      "route-consumer-and-envelope-destination-disagree"
+    ]
+  },
+  "requiredFields": [
+    "eventId",
+    "eventType",
+    "source",
+    "destination",
+    "schemaVersion",
+    "occurrenceTime",
+    "correlationId",
+    "deliveryStatus",
+    "attemptMetadata",
+    "payload"
+  ],
+  "deduplicationIdentity": [
+    "eventId",
+    "schemaVersion"
+  ],
+  "deliveryPolicy": {
+    "maximumAttempts": 5,
+    "backoffSeconds": [1, 5, 30, 120, 300],
+    "retryAfterDeadline": false,
+    "inspectionPageSizeMaximum": 100,
+    "replayEventsPerOperatorAction": 1,
+    "replayAttemptsPerEventMaximum": 3,
+    "replayRequiresAuthorizationAuditIdempotencyDeduplication": true
+  },
+  "testOnlyConsumerHarness": {
+    "enabled": true,
+    "productionConsumer": false,
+    "harnessIdentity": "plat-009-test-consumer",
+    "validates": [
+      "DeliveryEnvelopeV1",
+      "eventType",
+      "source",
+      "destination",
+      "schemaVersion",
+      "payload"
+    ],
+    "deduplicationIdentity": ["eventId", "schemaVersion"],
+    "observableEffectMaximum": 1,
+    "scenarios": [
+      "first-valid-delivery-produces-one-effect",
+      "duplicate-delivery-produces-no-second-effect",
+      "approved-replay-produces-no-second-effect"
+    ],
+    "excludedProductionConsumers": ["notification-service", "market-ai-service"]
+  },
+  "workerOperations": {
+    "healthChecks": ["liveness", "readiness"],
+    "metrics": [
+      "pending",
+      "claimed",
+      "retrying",
+      "failed",
+      "exhausted",
+      "claimAge",
+      "retryCount",
+      "failureCounter"
+    ],
+    "diagnosticFieldsAllowed": ["correlationId", "safeClassification"],
+    "sensitiveFieldsMustBeRedacted": true
+  },
+  "approvedOwnership": [
+    {
+      "flow": "trading-to-portfolio-reservation",
+      "producerOrCaller": "trading-service",
+      "consumerOrReceiver": "portfolio-service",
+      "transport": "authenticated-internal-rest",
+      "stateOwner": "portfolio-service"
+    },
+    {
+      "flow": "portfolio-to-market-data-valuation",
+      "producerOrCaller": "portfolio-service",
+      "consumerOrReceiver": "market-data-service",
+      "transport": "authenticated-internal-rest",
+      "route": "POST /internal/v1/market/valuations"
+    },
+    {
+      "flow": "market-data-to-trading-realtime-execution-prices",
+      "producerOrCaller": "market-data-service",
+      "consumerOrReceiver": "trading-service",
+      "transport": "authenticated-execution-websocket",
+      "eventType": "market-data.realtime-price.updated",
+      "outboxDelivery": false
+    },
+    {
+      "flow": "market-data-finalized-candle",
+      "producerOrCaller": "market-data-service",
+      "consumerOrReceiver": null,
+      "eventType": "MARKET_5M_CANDLE_CLOSED",
+      "producerOutboxOwner": "market-data-service",
+      "consumerApprovalRequired": true
+    }
+  ],
+  "sensitiveFieldsMustBeRedacted": [
+    "serviceToken",
+    "basicCredential",
+    "authorizationHeader",
+    "secret",
+    "restrictedPayload"
+  ],
+  "approvedEventTypeSource": "owning-service-contract",
+  "approvedProducerConsumerSource": "owning-service-contract"
+}

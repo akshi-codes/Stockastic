@@ -1,0 +1,76 @@
+flowchart LR
+    INV[Investors] --> WEB[React 18 + Vite Web App]
+    ADM[Administrators] --> WEB
+    WEB -->|HTTPS / REST| GW[API Gateway<br/>Spring Cloud Gateway]
+    WEB <-->|Price WebSocket<br/>Notification WebSocket| GW
+
+    GW --> ID[Identity Service<br/>Auth, Profile, KYC, Admin]
+    GW --> MD[Market Data Service<br/>Stocks, Prices, RSI / MACD]
+    GW --> TR[Trading Service<br/>Orders, Watchlists, Alerts,<br/>Auto-sell, SIP]
+    GW --> PF[Portfolio Service<br/>Holdings, Wallet, Settlement]
+    GW --> NT[Notification Service<br/>In-app Notifications]
+    GW --> AI[Market AI Service<br/>Read-only Assistant]
+
+    GW -.-> REG[Eureka Service Registry]
+    ID -.-> REG
+    MD -.-> REG
+    TR -.-> REG
+    PF -.-> REG
+    NT -.-> REG
+    AI -.-> REG
+
+    subgraph PG[One PostgreSQL Database]
+        IDS[(identity schema)]
+        MDS[(market_data schema<br/>finalized 5m candles, outbox)]
+        TRS[(trading schema)]
+        PFS[(portfolio schema)]
+        NTS[(notification_delivery schema)]
+    end
+
+    subgraph CACHE[Rebuildable Market Data Cache and Coordination]
+        REDIS[(Redis<br/>quotes, active candles, history,<br/>rankings, overview, coordination)]
+    end
+
+    ID --> IDS
+    MD --> MDS
+    MD --> REDIS
+    TR --> TRS
+    PF --> PFS
+    NT --> NTS
+    AI -. read-only contract .-> MD
+
+    PROVIDER_WS[Provider WebSocket<br/>shared connection] --> MD
+    MD --> DISPLAY[Browser display stream<br/>market-data.price.updated]
+    DISPLAY --> GW
+    MD --> EXEC[Authenticated Trading execution stream<br/>market-data.realtime-price.updated]
+    EXEC --> TR
+    TR -. register/remove active-rule symbols .-> MD
+    PF -. authenticated internal REST valuation reads .-> MD
+    PROVIDER_REST[Provider REST] --> CANDLE[Finalized five-minute candle]
+    CANDLE --> MDS
+    MDS --> OUTBOX[(MARKET_PRICE_OUTBOX<br/>MARKET_5M_CANDLE_CLOSED)]
+    MDS -. finalized-candle outbox .-> TR
+    TR <-->|Reservation / commit / release| PF
+    ID -. PostgreSQL outbox + internal REST .-> NT
+    TR -. PostgreSQL outbox + internal REST .-> NT
+    PF -. PostgreSQL outbox + internal REST .-> NT
+
+    ID --> FILES[Server-managed Files<br/>Private KYC + controlled profile images]
+    MD --> IMAGES[Controlled Stock Images]
+    DATA[Licensed Market Data Provider] --> PROVIDER_WS
+    DATA --> PROVIDER_REST
+    AI --> LLM[Approved AI Provider]
+    WEB --> PDF[Client-side PDF Reports]
+
+    classDef client fill:#e8f3ff,stroke:#2878c8,stroke-width:2px,color:#12304a
+    classDef edge fill:#fff3dc,stroke:#d68b1f,stroke-width:2px,color:#4a2b08
+    classDef service fill:#eaf8f0,stroke:#24935a,stroke-width:1.5px,color:#123b27
+    classDef data fill:#f5ecff,stroke:#8951c6,stroke-width:1.5px,color:#321b4f
+    classDef external fill:#ffe9ed,stroke:#cf4660,stroke-width:1.5px,color:#4c1421
+    class INV,ADM,WEB,PDF client
+    class GW,REG edge
+    class ID,MD,TR,PF,NT,AI service
+    class IDS,MDS,TRS,PFS,NTS,REDIS,FILES,IMAGES data
+    class DATA,LLM,PROVIDER_WS,PROVIDER_REST external
+    class DISPLAY,EXEC edge
+    class CANDLE,OUTBOX data

@@ -1,0 +1,10 @@
+{
+  "chart": {
+    "result": [{
+      "meta": { "symbol": "RELIANCE.NS", "currency": "INR" },
+      "timestamp": [],
+      "indicators": { "quote": [{ "close": [null] }] }
+    }],
+    "error": null
+  }
+}

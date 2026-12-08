@@ -1,0 +1,34 @@
+spring:
+  config:
+    activate:
+      on-profile: local
+  cloud:
+    discovery:
+      enabled: ${DISCOVERY_ENABLED:true}
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+
+app:
+  gateway:
+    only:
+      enforced: ${GATEWAY_ONLY_ENFORCED:false}
+      token: ${GATEWAY_REQUEST_TOKEN:}
+      service-name: ${GATEWAY_SERVICE_NAME:api-gateway}
+  security:
+    jwt:
+      enabled: ${JWT_ENABLED:false}
+      issuer-uri: ${JWT_ISSUER_URI:}
+      jwk-set-uri: ${JWT_JWK_SET_URI:}
+      audience: ${JWT_AUDIENCE:}
+
+stockastic:
+  security:
+    internal:
+      enabled: false

@@ -1,0 +1,11 @@
+import * as ToastPrimitive from '@radix-ui/react-toast';
+import { X } from 'lucide-react';
+import { cn } from '@/lib/utils';
+const ToastProvider = ToastPrimitive.Provider;
+const ToastViewport = ({ className, ...props }) => <ToastPrimitive.Viewport className={cn('fixed right-0 top-0 z-[100] flex max-h-screen w-full max-w-sm flex-col gap-2 p-4 outline-none', className)} {...props} />;
+const Toast = ({ className, variant = 'default', ...props }) => <ToastPrimitive.Root data-slot="toast" className={cn('group pointer-events-auto relative grid w-full grid-cols-[1fr_auto] gap-x-4 rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-base)] p-4 text-[var(--color-text-primary)] shadow-[var(--shadow-lg)]', variant === 'destructive' && 'border-[var(--color-negative)] bg-[var(--color-negative-background)]', className)} {...props} />;
+const ToastTitle = ({ className, ...props }) => <ToastPrimitive.Title className={cn('text-sm font-bold', className)} {...props} />;
+const ToastDescription = ({ className, ...props }) => <ToastPrimitive.Description className={cn('mt-1 text-sm text-[var(--color-text-secondary)]', className)} {...props} />;
+const ToastAction = ({ className, ...props }) => <ToastPrimitive.Action className={cn('inline-flex h-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border-subtle)] px-3 text-xs font-bold outline-none hover:bg-[var(--color-solid-blue-10)] focus:ring-2 focus:ring-[var(--color-focus-ring)]', className)} {...props} />;
+const ToastClose = ({ className, ...props }) => <ToastPrimitive.Close className={cn('absolute right-2 top-2 rounded-[var(--radius-sm)] p-1 text-[var(--color-text-secondary)] opacity-70 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]', className)} toast-close="" {...props}><X className="size-4" /><span className="sr-only">Close</span></ToastPrimitive.Close>;
+export { ToastProvider, ToastViewport, Toast, ToastTitle, ToastDescription, ToastAction, ToastClose };

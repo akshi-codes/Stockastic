@@ -1,0 +1,6 @@
+{
+  "listingCode": "RELIANCE.NS",
+  "callerCounts": [2, 10, 50],
+  "expectedMaximumProviderInvocations": 1,
+  "refreshHardTimeout": "8s"
+}

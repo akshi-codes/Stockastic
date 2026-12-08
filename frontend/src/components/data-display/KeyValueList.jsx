@@ -1,0 +1,2 @@
+import { cn } from '@/lib/utils';
+export function KeyValueList({ items, className }) { return <dl className={cn('grid gap-3 sm:grid-cols-2', className)}>{items.map(({ label, value, description }) => <div key={label} className="border-b border-[var(--color-border-subtle)] pb-3"><dt className="text-xs font-bold text-[var(--color-text-secondary)]">{label}</dt><dd className="mt-1 text-sm text-[var(--color-text-primary)]">{value}</dd>{description && <p className="mt-1 text-xs text-[var(--color-text-muted)]">{description}</p>}</div>)}</dl>; }

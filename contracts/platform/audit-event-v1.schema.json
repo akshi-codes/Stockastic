@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockastic.example/contracts/platform/audit-event-v1.schema.json",
+  "title": "Stockastic Shared Audit Event v1",
+  "description": "Uniform service-local append-only audit event envelope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "auditId", "serviceName", "schemaVersion", "actorType", "action",
+    "entityType", "outcome", "reasonCode", "correlationId", "traceId",
+    "requestId", "metadata", "occurredAt"
+  ],
+  "properties": {
+    "auditId": { "$ref": "#/$defs/uuid" },
+    "serviceName": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "schemaVersion": { "const": 1 },
+    "actorType": { "type": "string", "enum": ["USER", "ADMIN", "SERVICE", "SYSTEM", "JOB", "PROVIDER", "ANONYMOUS", "UNKNOWN"] },
+    "actorId": { "$ref": "#/$defs/uuid" },
+    "action": { "type": "string", "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$", "maxLength": 150 },
+    "entityType": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$", "maxLength": 100 },
+    "entityId": { "$ref": "#/$defs/uuid" },
+    "outcome": { "type": "string", "enum": ["SUCCESS", "FAILURE", "DENIED", "NOOP"] },
+    "reasonCode": { "type": "string", "pattern": "^(?:NONE|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*)$", "maxLength": 100 },
+    "correlationId": { "$ref": "#/$defs/uuid" },
+    "traceId": { "type": "string", "minLength": 1, "maxLength": 255, "pattern": "^[A-Za-z0-9._:-]+$" },
+    "requestId": { "type": "string", "minLength": 1, "maxLength": 255, "pattern": "^[A-Za-z0-9._:-]+$" },
+    "beforeData": { "$ref": "#/$defs/safeState" },
+    "afterData": { "$ref": "#/$defs/safeState" },
+    "metadata": { "$ref": "#/$defs/safeMetadata" },
+    "occurredAt": { "type": "string", "format": "date-time", "pattern": "Z$" }
+  },
+  "$defs": {
+    "uuid": { "type": "string", "format": "uuid" },
+    "safeState": {
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": { "enum": ["status", "state", "lifecycleState", "eligibility", "deliveryStatus", "settlementState", "reasonCode"] },
+      "patternProperties": { ".*": { "type": "string", "maxLength": 100 } }
+    },
+    "safeMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": { "type": "string", "maxLength": 100 },
+        "operation": { "type": "string", "maxLength": 100 },
+        "transport": { "type": "string", "maxLength": 50 },
+        "eventType": { "type": "string", "maxLength": 150 },
+        "providerStatus": { "type": "string", "maxLength": 100 },
+        "jobName": { "type": "string", "maxLength": 100 },
+        "retryCount": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+        "attempt": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "batchSize": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+        "dryRun": { "type": "boolean" },
+        "redactionApplied": { "type": "boolean" }
+      }
+    }
+  }
+}

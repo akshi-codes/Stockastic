@@ -1,0 +1,13 @@
+.brand-logo { --brand-logo-height: 3.75rem; display: inline-flex; align-items: center; vertical-align: middle; }
+.brand-logo-lg { --brand-logo-height: 5.25rem; }
+.brand-logo .brand-logo-name {
+  display: block;
+  width: auto;
+  height: var(--brand-logo-height);
+  margin: calc(var(--brand-logo-height) * -.15) 0 calc(var(--brand-logo-height) * -.19) calc(var(--brand-logo-height) * -.12);
+  object-fit: contain;
+}
+@media (max-width: 767px) {
+  .brand-logo { --brand-logo-height: 3rem; }
+  .brand-logo-lg { --brand-logo-height: 4rem; }
+}

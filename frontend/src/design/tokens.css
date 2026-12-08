@@ -1,0 +1,53 @@
+@import "tailwindcss";
+:root {
+  --color-brand-red-orange: #ff5640; --color-brand-solid-blue: #192b37; --color-brand-white: #fff;
+  --color-solid-blue-90: #30404b; --color-solid-blue-80: #47555f; --color-solid-blue-70: #5e6a73;
+  --color-solid-blue-60: #758087; --color-solid-blue-50: #8c959b; --color-solid-blue-40: #a3aaaf;
+  --color-solid-blue-30: #babfc3; --color-solid-blue-20: #d1d5d7; --color-solid-blue-10: #e8eaeb;
+  --color-surface-base: #fff; --color-surface-subtle: #f6f8f9; --color-surface-inverse: #192b37;
+  --color-text-primary: #192b37; --color-text-secondary: #47555f; --color-text-muted: #758087;
+  --color-border-subtle: #d1d5d7; --color-focus-ring: #ff5640;
+  --color-positive: #2d9c5b; --color-warning: #eb9410; --color-negative: #d4403b;
+  --color-positive-dark: #3dd17b; --color-warning-dark: #f99c11; --color-negative-dark: #e84641;
+  --color-positive-background: #eaf7ef; --color-warning-background: #fff4e3; --color-negative-background: #fbe9e8;
+  --primary: var(--color-brand-solid-blue); --primary-foreground: var(--color-brand-white);
+  --destructive: var(--color-negative); --destructive-foreground: var(--color-brand-white);
+  --color-data-blue: #5899c4; --color-data-orange: #ff5641; --color-data-yellow: #cf820e;
+  --color-data-green: #30a661; --color-data-violet: #8684bf; --color-data-grass-green: #7b9922;
+  --color-data-avocado: #998f63; --color-data-jeans: #7c94a6; --color-data-teal: #3e9c8f;
+  --color-illustration-dark-grey: #3d4952; --color-illustration-medium-blue: #417191;
+  --color-illustration-bright-grey: #8aa5b8; --color-illustration-bright-blue: #68b5e8;
+  /* Compatibility aliases for existing consumers. */
+  --color-bg: var(--color-surface-subtle); --color-surface: var(--color-surface-base);
+  --color-text: var(--color-text-primary); --color-muted: var(--color-text-secondary);
+  --color-primary: var(--color-brand-solid-blue); --color-danger: var(--color-negative); --color-success: var(--color-positive);
+  --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; --font-size-display: 2rem; --font-size-headline: 1.5rem;
+  --font-size-title: 1.125rem; --font-size-body: 1rem; --font-size-label: .875rem; --font-size-caption: .75rem;
+  --font-weight-regular: 400; --font-weight-bold: 700; --line-height-display: 1.2; --line-height-headline: 1.3;
+  --line-height-body: 1.5; --line-height-label: 1.4;
+  --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem; --space-5: 1.25rem;
+  --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+  --page-gutter-mobile: 1rem; --page-gutter-tablet: 1.5rem; --page-gutter-desktop: 2rem; --dashboard-gap: 1.5rem;
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-xl: 12px; --radius-full: 9999px;
+  --radius: var(--radius-md); --border: var(--color-border-subtle); --focus: 3px solid var(--color-focus-ring); --motion-duration: 160ms;
+  --shadow-sm: 0 1px 2px rgb(25 43 55 / .08); --shadow-md: 0 8px 24px rgb(25 43 55 / .12); --shadow-lg: 0 16px 40px rgb(25 43 55 / .16);
+  --chart-1: var(--color-data-blue); --chart-2: var(--color-data-orange); --chart-3: var(--color-data-green); --chart-4: var(--color-data-violet); --chart-5: var(--color-data-teal);
+  --color-overlay: rgb(255 255 255 / .72);
+}
+[data-theme='dark'] {
+  --color-surface-base: #192b37; --color-surface-subtle: #13232d; --color-surface-inverse: #fff;
+  --color-text-primary: #fff; --color-text-secondary: #d1d5d7; --color-text-muted: #a3aaaf; --color-border-subtle: #47555f;
+  --color-positive-background: #173f2a; --color-warning-background: #4a3210; --color-negative-background: #4a2221;
+  --color-overlay: rgb(25 43 55 / .72);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--color-surface-subtle); color: var(--color-text-primary); font-family: var(--font-family); line-height: var(--line-height-body); }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:where(h1, h2, h3, p) { margin-top: 0; }
+:focus-visible { outline: var(--focus); outline-offset: 2px; }
+.responsive-layout { max-width: 100%; padding: var(--page-gutter-desktop); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+@media (max-width: 1023px) { main, .responsive-layout { padding: var(--page-gutter-tablet); } }
+@media (max-width: 767px) { main, .responsive-layout { padding: var(--page-gutter-mobile); } }

@@ -1,0 +1,125 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  application:
+    name: ${SERVICE_NAME:portfolio-service}
+  profiles:
+    default: local
+  cloud:
+    discovery:
+      enabled: ${DISCOVERY_ENABLED:true}
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: ${FLYWAY_ENABLED:false}
+
+server:
+  port: ${SERVICE_PORT:8084}
+  forward-headers-strategy: framework
+
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    register-with-eureka: ${EUREKA_REGISTER_WITH_EUREKA:true}
+    fetch-registry: ${EUREKA_FETCH_REGISTRY:true}
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    healthcheck:
+      enabled: true
+    registry-fetch-interval-seconds: ${EUREKA_REGISTRY_FETCH_INTERVAL_SECONDS:30}
+    initial-instance-info-replication-interval-seconds: ${EUREKA_INITIAL_REPLICATION_INTERVAL_SECONDS:10}
+  instance:
+    instance-id: ${EUREKA_INSTANCE_ID:${spring.application.name}:${server.port}}
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+    ip-address: ${EUREKA_INSTANCE_IP_ADDRESS:}
+    prefer-ip-address: ${EUREKA_PREFER_IP_ADDRESS:true}
+
+app:
+  discovery:
+    enabled: ${DISCOVERY_ENABLED:true}
+    eureka-enabled: ${EUREKA_ENABLED:true}
+    server-url: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    instance-id: ${EUREKA_INSTANCE_ID:${spring.application.name}:${server.port}}
+    prefer-ip-address: ${EUREKA_PREFER_IP_ADDRESS:true}
+    registry-fetch-interval-seconds: ${EUREKA_REGISTRY_FETCH_INTERVAL_SECONDS:30}
+    initial-replication-interval-seconds: ${EUREKA_INITIAL_REPLICATION_INTERVAL_SECONDS:10}
+  service:
+    name: ${SERVICE_NAME:portfolio-service}
+    display-name: ${SERVICE_DISPLAY_NAME:Portfolio Service}
+    port: ${SERVICE_PORT:8084}
+    owned-schema: ${OWNED_SCHEMA:portfolio}
+    responsibilities: "${SERVICE_RESPONSIBILITIES:Holdings, reservations, average cost, realized/unrealized P&L, wallet, settlement; bank accounts and OTP challenges are mocked}"
+  gateway:
+    only:
+      enforced: ${GATEWAY_ONLY_ENFORCED:true}
+      header-name: ${GATEWAY_REQUEST_HEADER:X-Gateway-Request}
+      token: ${GATEWAY_REQUEST_TOKEN:}
+      service-name: ${GATEWAY_SERVICE_NAME:api-gateway}
+  security:
+    jwt:
+      enabled: ${JWT_ENABLED:true}
+      issuer-uri: ${JWT_ISSUER_URI:}
+      jwk-set-uri: ${JWT_JWK_SET_URI:}
+      audience: ${JWT_AUDIENCE:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+    allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,PATCH,DELETE,OPTIONS}
+    allowed-headers: ${CORS_ALLOWED_HEADERS:Authorization,Content-Type,X-Correlation-Id,X-Trace-Id,X-Request-Id,X-Idempotency-Key,X-Gateway-Request}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:logstash}
+    json:
+      exclude: ${LOG_REDACT_FIELDS:password,token,secret,authorization,otp,document,bankAccount,apiKey}
+
+stockastic:
+  portfolio:
+    account-wallet:
+      currency: ${PF_US_001_CURRENCY:INR}
+      account-status: ${PF_US_001_ACCOUNT_STATUS:ACTIVE}
+      wallet-status: ${PF_US_001_WALLET_STATUS:HEALTHY}
+      allowed-role: ${PF_US_001_ALLOWED_ROLE:INVESTOR}
+  security:
+    internal:
+      enabled: ${INTERNAL_AUTH_ENABLED:true}
+      header-name: ${INTERNAL_AUTH_HEADER:X-Internal-Service-Token}
+      issuer-uri: ${INTERNAL_AUTH_ISSUER_URI:http://localhost:8080}
+      jwk-set-uri: ${INTERNAL_AUTH_JWK_SET_URI:http://localhost:8081/.well-known/jwks.json}
+      audience: ${INTERNAL_AUTH_AUDIENCE:stockastic}
+      service-name: ${SERVICE_NAME:portfolio-service}
+      token-ttl: ${INTERNAL_AUTH_TOKEN_TTL:60s}
+      allowed-callers: ${INTERNAL_AUTH_ALLOWED_CALLERS:api-gateway,trading-service,identity-service}

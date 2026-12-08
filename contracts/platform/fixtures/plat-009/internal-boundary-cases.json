@@ -1,0 +1,17 @@
+{
+  "contractVersion": 1,
+  "requiredHeaders": ["X-Internal-Service-Token", "X-Correlation-Id", "X-Deadline-At", "Contract-Version"],
+  "cases": [
+    {"id": "correlation-propagated-unchanged", "expected": "accepted"},
+    {"id": "absolute-deadline-propagated-unchanged", "expected": "accepted"},
+    {"id": "expired-deadline", "expected": "rejected-terminal"},
+    {"id": "supported-contract-version-1", "expected": "accepted"},
+    {"id": "unsupported-contract-version", "expected": "business-error"},
+    {"id": "mutation-requires-uuid-idempotency-key", "expected": "business-error"},
+    {"id": "read-only-valuation-omits-idempotency-key", "expected": "accepted"},
+    {"id": "unknown-command-field", "expected": "business-error"},
+    {"id": "safe-error-contains-correlation-and-no-secret", "expected": "accepted"},
+    {"id": "missing-service-token", "expected": "authentication-error"}
+  ],
+  "redactedFields": ["token", "authorization", "secret", "password", "otp", "bankAccount", "restrictedPayload"]
+}

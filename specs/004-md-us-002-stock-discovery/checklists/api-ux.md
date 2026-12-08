@@ -1,0 +1,72 @@
+# Requirements Quality Checklist: MD-US-002 Active Stock Discovery
+
+**Purpose**: Unit-test the completeness, clarity, consistency, and measurability of the active-stock discovery requirements for reviewer/PR readiness.
+
+**Created**: 2026-09-23
+
+**Feature**: [spec.md](../spec.md)
+
+**Focus**: API contract clarity, UX/accessibility completeness, and cross-artifact traceability
+
+**Depth**: Standard reviewer checklist
+
+## Requirement Completeness
+
+- [x] CHK001 - Are the investor goal, public-read access classification, and Gateway boundary stated consistently across the user stories, requirements, and contract? [Completeness, Consistency, Spec §Clarifications, Spec §FR-001, Spec §FR-018] — Evidence: The clarification, user stories, FR-001/FR-018, plan summary, and v1 contract all define a public Gateway-routed read.
+- [x] CHK002 - Are all approved discovery inputs explicitly enumerated, including search, exchange, market, sector, sort, page, and page size? [Completeness, Spec §FR-003–FR-007, Contract §Query parameters] — Evidence: Spec FR-003–FR-007 and the feature contract query table enumerate all seven inputs.
+- [x] CHK003 - Are unsupported inputs, including market-cap, price-range, status override, arbitrary fields, and arbitrary sort expressions, explicitly identified as rejected rather than ignored? [Completeness, Spec §FR-004–FR-005, Contract §Query parameters] — Evidence: The spec, research decision, and contract explicitly reject these inputs; tasks T027 and T035 cover their validation evidence.
+- [x] CHK004 - Are all response discovery fields and pagination metadata named, bounded, and distinguished from excluded quote/detail fields? [Completeness, Spec §FR-008–FR-010, Data Model §Paginated Discovery Result] — Evidence: FR-009 names all item fields, FR-008 names page metadata, and the data model excludes provider, quote, price, and chart data.
+- [x] CHK005 - Are loading, success, empty, validation, denied, unavailable, and failure requirements all represented as distinct user-visible states? [Completeness, Spec §FR-013, Data Model §Discovery Request State] — Evidence: FR-013 and the request-state model enumerate all seven states; T042 and T047 cover the state requirements.
+- [x] CHK006 - Are Gateway-only routing, safe errors, correlation IDs, and service ownership requirements documented without leaving boundary behavior implicit? [Completeness, Spec §FR-012, Spec §FR-015–FR-016, Contract §Correlation and compatibility] — Evidence: Frontend, Gateway, Market Data, and feature contracts define routing, correlation, safe errors, and Market Data ownership.
+
+## Requirement Clarity
+
+- [x] CHK007 - Is “safe case normalization” defined sufficiently to distinguish trimming, case handling, matching fields, and malformed-input behavior? [Clarity, Spec §FR-003, Data Model §Discovery Query] — Evidence: The requirement and data model specify trim, blank-as-absent, case normalization, symbol/name matching, bounded input, and safe malformed-input rejection.
+- [x] CHK008 - Are the approved exchange, market, sector, sort-field, sort-direction, default page size, and maximum page size identified as contract/configuration-owned values without ambiguous local defaults? [Clarity, Spec §FR-004–FR-007, Spec §Assumptions] — Evidence: The spec assumptions, research decision, plan, and contract delegate exact values to shared contract/configuration and prohibit invented local limits.
+- [x] CHK009 - Is the deterministic ordering rule explicit about primary sort direction and the stable stock-identifier tie-breaker? [Clarity, Spec §FR-005–FR-006, Data Model §Relationships and invariants] — Evidence: FR-005/FR-006, the processing order, data-model invariant, and tasks T025/T030 define allow-listed primary order plus stable stock ID.
+- [x] CHK010 - Is the distinction between a no-match empty result, a valid out-of-range page, unavailable dependency, and unexpected failure unambiguous? [Clarity, Spec §FR-010, Spec §Edge Cases, Contract §Empty response and §Error behavior] — Evidence: FR-010 and the contract classify no-match/out-of-range as 200 empty pages, while 503 and 500 remain distinct failures.
+- [x] CHK011 - Are “supported stock,” “active,” “public read,” “bounded page,” and “approved filter” used as canonical terms with enough definition for independent interpretation? [Clarity, Spec §Key Entities, Contract §Query parameters] — Evidence: Key Entities, assumptions, contract access classification, and query table define these terms and their ownership.
+- [x] CHK012 - Are the display-only exclusions specific enough to prevent accidental selection, detail navigation, quote/history/indicator retrieval, charting, graphing, or mutation scope? [Clarity, Spec §FR-017, Spec §Out of Scope] — Evidence: FR-017, Out of Scope, plan summary, and scope-guard task T051 enumerate all exclusions.
+
+## Requirement Consistency
+
+- [x] CHK013 - Do the clarification decision, user stories, assumptions, contract, and plan all agree that authentication is not required for the public stock-discovery read? [Consistency, Spec §Clarifications, Spec §FR-018, Plan §Summary, Contract §Access] — Evidence: The clarification, FR-018, assumption, plan, Market Data contract, Gateway contract, and frontend capability classification all agree on public access.
+- [x] CHK014 - Do the active-only predicate, status field, stock-master ownership, and response semantics agree across the spec and data model? [Consistency, Spec §FR-002, Data Model §Active Stock] — Evidence: FR-002, Active Stock status rules, Market Data ownership, and tasks T013–T019 use the same ACTIVE predicate.
+- [x] CHK015 - Do the frontend requirements consistently keep query/filter/sort/page state local while the plan and data model prohibit global persistence? [Consistency, Spec §FR-011–FR-012, Data Model §Discovery Request State, Plan §Frontend] — Evidence: FR-011/FR-012, frontend guidance, data model, and plan all assign transient state to the screen/feature and disallow persistent domain-result state.
+- [x] CHK016 - Are the response envelope, error envelope, correlation behavior, and compatibility expectations aligned between the spec, feature contract, and repository contracts? [Consistency, Spec §FR-008 and §FR-015, Contract §Success response and §Error behavior] — Evidence: The feature contract, consolidated v1 contract, Gateway contract, and FR-008/FR-015 share the pagination, safe-error, correlation, and compatibility rules.
+- [x] CHK017 - Are the “no new migration expected” assumption and the plan’s evidence-gated migration decision compatible and free of contradictory implementation expectations? [Consistency, Spec §Assumptions, Plan §Summary and §Implementation Design] — Evidence: Both artifacts make migration conditional on query evidence and prohibit modifying applied migrations; T041 records the decision.
+
+## Acceptance Criteria Quality
+
+- [x] CHK018 - Can each primary user story be independently accepted from its stated goal, independent test, and acceptance scenarios without relying on stock-detail behavior? [Acceptance Criteria, Spec §User Stories 1–4] — Evidence: All four stories have independent tests and acceptance scenarios; FR-017 and Out of Scope explicitly exclude detail behavior.
+- [x] CHK019 - Are the 1-second/95% performance target, bounded-page guarantee, deterministic-order guarantee, safe-validation guarantee, and accessibility target objectively measurable? [Measurability, Spec §SC-001–SC-008] — Evidence: SC-001–SC-008 provide thresholds and percentages; tasks T056/T057 define the participant and workload evidence needed for the two outcome measures.
+- [x] CHK020 - Do the success criteria cover both user outcomes and contract-quality outcomes without substituting implementation metrics for user-visible results? [Acceptance Criteria, Spec §Success Criteria] — Evidence: The criteria combine investor discovery success, accessible states, safe validation, bounded metadata, deterministic behavior, scope protection, and responsive usability.
+- [x] CHK021 - Are acceptance expectations for unsupported filters and sort-injection attempts explicit enough to distinguish rejection from silent acceptance? [Clarity, Spec §FR-004–FR-005, Contract §Error behavior] — Evidence: FR-004/FR-005 require rejection, the contract defines 400 validation behavior, and T027/T052 cover the requirement.
+
+## Scenario and Edge-Case Coverage
+
+- [x] CHK022 - Are primary search, combined filtering, sorting, page transitions, no-match, and out-of-range-page scenarios all represented? [Coverage, Spec §User Stories 1–3] — Evidence: User Stories 1–3 and their independent tests/acceptance scenarios cover each listed path; tasks T013–T041 map to them.
+- [x] CHK023 - Are malformed search values, invalid page values, excessive page sizes, unsupported filters, and unsupported sorts covered as separate validation concerns? [Coverage, Spec §Edge Cases, Spec §FR-004–FR-007] — Evidence: Edge Cases and FR-004–FR-007 distinguish these inputs; T013, T024–T027, and T033–T035 provide corresponding task coverage.
+- [x] CHK024 - Are dependency-unavailable, denied, rate-limited, and unexpected-failure outcomes defined with safe messaging and appropriate recovery semantics? [Coverage, Spec §User Story 4, Contract §Error behavior] — Evidence: User Story 4, contract status table, frontend safe-error contract, and tasks T042/T045–T049 cover these distinct outcomes.
+- [x] CHK025 - Are search/filter/sort changes explicitly tied to page reset and stale-result avoidance? [Coverage, Spec §User Story 2 scenario 4, Data Model §Discovery Request State] — Evidence: User Story 2 scenario 4 and the data model require first-page reset and current metadata; T028/T036 test the state transition.
+- [x] CHK026 - Are responsive, keyboard, focus, semantic-result, associated-error, announcement, and non-color requirements defined for the complete discovery interaction rather than only the result list? [Coverage, Spec §FR-013–FR-014, Spec §SC-008] — Evidence: FR-013/FR-014, SC-008, frontend contract, README, and Experience Spine cover controls, results, errors, states, keyboard, focus, zoom, and responsive behavior.
+
+## Non-Functional Requirements
+
+- [x] CHK027 - Are performance expectations scoped to representative catalogue conditions and bounded result retrieval rather than an undefined notion of “fast”? [Clarity, Spec §SC-001, Plan §Technical Context] — Evidence: SC-001 and the plan specify representative catalogue conditions, a 1-second threshold, 95% target, Gateway path, and bounded retrieval; T057 defines the workload evidence.
+- [x] CHK028 - Are security and privacy requirements explicit about server-side validation, Gateway-only access, query safety, safe diagnostics, and absence of sensitive payloads? [Completeness, Spec §FR-012 and §FR-015–FR-016, Contract §Correlation and security] — Evidence: FR-012 and FR-015/FR-016, Gateway/frontend contracts, backend guidance, and T045/T052 define all listed protections.
+- [x] CHK029 - Are accessibility and responsive requirements tied to measurable viewport/zoom conditions and non-color communication? [Measurability, Spec §FR-014, Spec §SC-008] — Evidence: SC-008 specifies 320 CSS pixels and 200% zoom; FR-014 requires keyboard/focus/semantic/non-color behavior; T043/T044 provide evidence tasks.
+- [x] CHK030 - Are compatibility expectations clear for the existing v1 capability and unrelated Market Data routes? [Completeness, Contract §Correlation and compatibility, Plan §Post-Design Constitution Check] — Evidence: The feature contract preserves the v1 capability and unrelated routes, and T050 adds explicit regression evidence.
+
+## Dependencies, Assumptions, and Boundaries
+
+- [x] CHK031 - Are MD-US-001, PLAT-006, the approved contracts, Gateway routing, frontend conventions, and design references identified as dependencies with ownership or decision responsibility? [Completeness, Spec §Dependencies, Plan §Research Decisions] — Evidence: Spec Dependencies names each dependency; the plan and research assign Market Data, Gateway, frontend, and shared-contract ownership.
+- [x] CHK032 - Are contract-owned values such as page defaults, page-size maximum, sort allow-list, and final property names clearly marked as dependencies rather than unresolved placeholders? [Clarity, Spec §Assumptions, Research §Decision: Keep exact page limits contract/configuration-owned] — Evidence: The spec assumptions and research decision explicitly make these shared contract/configuration inputs and prohibit invented local values.
+- [x] CHK033 - Are provider, Redis, event, WebSocket, internal-service, mutation, chart, detail, and direct-database exclusions explicit enough to prevent scope expansion during implementation? [Boundary, Spec §Out of Scope, Plan §Summary] — Evidence: Spec Out of Scope, FR-012/FR-016/FR-017, plan summary, and task notes enumerate all exclusions.
+- [x] CHK034 - Is the migration/index decision framed as an evidence-based option with ownership, applied-migration protection, and no speculative schema commitment? [Assumption, Spec §Assumptions, Plan §Research Decisions] — Evidence: Plan and research make migration conditional on query evidence, owner-local, versioned, and non-destructive; T041 records the gate.
+
+## Ambiguities and Traceability
+
+- [x] CHK035 - Are there any remaining vague terms such as “approved,” “safe,” “supported,” “truthful,” or “appropriate” that lack a referenced contract, measurable rule, or explicit owner? [Ambiguity, Spec §FR-003–FR-015] — Evidence: “Approved” values are contract-owned, “safe” behavior is defined by the error/security contracts, “supported/active” are defined in the data model, and pagination truthfulness is defined by page metadata rules.
+- [x] CHK036 - Does every high-impact functional requirement map to a user scenario, acceptance scenario, success criterion, data-model rule, or contract statement? [Traceability, Spec §FR-001–FR-018, Data Model, Contract] — Evidence: FR-001–FR-018 are represented across the four stories, acceptance scenarios, data-model invariants, feature contract, and task phases.
+- [x] CHK037 - Are implementation-plan decisions traceable back to approved requirements without introducing behavior absent from the feature specification? [Traceability, Plan §Implementation Design, Spec §Out of Scope] — Evidence: Plan design maps to the approved route, stock master, local state, shared UX, bounded paging, and explicit exclusions; no new feature behavior is introduced.

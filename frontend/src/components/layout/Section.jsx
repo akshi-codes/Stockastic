@@ -1,0 +1,2 @@
+import { cn } from '@/lib/utils';
+export function Section({ title, description, actions, className, children, as: Element = 'section' }) { return <Element className={cn('mb-8', className)}>{(title || actions) && <header className="mb-4 flex items-start justify-between gap-4"> <div>{title && <h2 className="text-lg font-bold">{title}</h2>}{description && <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{description}</p>}</div>{actions && <div className="flex shrink-0 gap-2">{actions}</div></header>}{children}</Element>; }

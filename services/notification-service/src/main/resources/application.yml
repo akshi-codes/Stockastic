@@ -1,0 +1,52 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: ${SERVICE_NAME:notification-service}
+  cloud:
+    discovery:
+      enabled: ${DISCOVERY_ENABLED:true}
+
+server:
+  port: ${SERVICE_PORT:8085}
+
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    register-with-eureka: ${EUREKA_REGISTER_WITH_EUREKA:true}
+    fetch-registry: ${EUREKA_FETCH_REGISTRY:true}
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    healthcheck:
+      enabled: true
+    registry-fetch-interval-seconds: ${EUREKA_REGISTRY_FETCH_INTERVAL_SECONDS:30}
+    initial-instance-info-replication-interval-seconds: ${EUREKA_INITIAL_REPLICATION_INTERVAL_SECONDS:10}
+  instance:
+    instance-id: ${EUREKA_INSTANCE_ID:${spring.application.name}:${server.port}}
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+    ip-address: ${EUREKA_INSTANCE_IP_ADDRESS:}
+    prefer-ip-address: ${EUREKA_PREFER_IP_ADDRESS:true}
+
+management:
+  endpoints.web.exposure.include: health,info,metrics
+  endpoint.health:
+    probes.enabled: true
+    show-details: never
+  health:
+    livenessstate.enabled: true
+    readinessstate.enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:logstash}
+    json:
+      exclude: ${LOG_REDACT_FIELDS:password,token,secret,authorization,otp,document,bankAccount,apiKey}
+
+info:
+  app:
+    name: Notification Service
+    description: Registration-only placeholder; notification behavior is not implemented

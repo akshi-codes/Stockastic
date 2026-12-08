@@ -1,0 +1,11 @@
+{
+  "contractVersion": 1,
+  "cases": [
+    {"id": "additive-optional-response-field", "change": "add optional response field", "expected": "compatible"},
+    {"id": "remove-response-field", "change": "remove response field", "expected": "breaking"},
+    {"id": "change-field-meaning", "change": "change field meaning", "expected": "breaking"},
+    {"id": "narrow-enum", "change": "narrow enum values", "expected": "breaking"},
+    {"id": "new-schema-version-required", "change": "incompatible DTO or event change", "expected": "new-version-and-owner-approval"}
+  ],
+  "sharedProductionDtoLibrary": false
+}

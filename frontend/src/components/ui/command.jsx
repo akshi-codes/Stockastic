@@ -1,0 +1,12 @@
+import { Command as CommandPrimitive } from 'cmdk';
+import { Search } from 'lucide-react';
+import { cn } from '@/lib/utils';
+const Command = ({ className, ...props }) => <CommandPrimitive data-slot="command" className={cn('flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-surface-base)] text-[var(--color-text-primary)]', className)} {...props} />;
+const CommandInput = ({ className, ...props }) => <div data-slot="command-input-wrapper" className="flex items-center gap-2 border-b border-[var(--color-border-subtle)] px-3"><Search className="size-4 shrink-0 text-[var(--color-text-muted)]" /><CommandPrimitive.Input data-slot="command-input" className={cn('flex h-10 w-full bg-transparent py-2 text-sm outline-none placeholder:text-[var(--color-text-muted)]', className)} {...props} /></div>;
+const CommandList = ({ className, ...props }) => <CommandPrimitive.List data-slot="command-list" className={cn('max-h-72 overflow-y-auto overflow-x-hidden p-1', className)} {...props} />;
+const CommandEmpty = (props) => <CommandPrimitive.Empty data-slot="command-empty" className="py-6 text-center text-sm text-[var(--color-text-secondary)]" {...props} />;
+const CommandGroup = ({ className, ...props }) => <CommandPrimitive.Group data-slot="command-group" className={cn('overflow-hidden p-1 text-[var(--color-text-primary)] [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-[var(--color-text-muted)]', className)} {...props} />;
+const CommandSeparator = ({ className, ...props }) => <CommandPrimitive.Separator data-slot="command-separator" className={cn('-mx-1 h-px bg-[var(--color-border-subtle)]', className)} {...props} />;
+const CommandItem = ({ className, ...props }) => <CommandPrimitive.Item data-slot="command-item" className={cn('relative flex cursor-default select-none items-center gap-2 rounded-[var(--radius-sm)] px-2 py-2 text-sm outline-none data-[selected=true]:bg-[var(--color-solid-blue-10)] data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50', className)} {...props} />;
+const CommandShortcut = ({ className, ...props }) => <span className={cn('ml-auto text-xs tracking-widest text-[var(--color-text-muted)]', className)} {...props} />;
+export { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem, CommandSeparator, CommandShortcut };

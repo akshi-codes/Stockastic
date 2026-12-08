@@ -1,0 +1,5 @@
+import { cva } from 'class-variance-authority';
+import { cn } from '@/lib/utils';
+const badgeVariants = cva('inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold transition-colors', { variants: { variant: { default: 'border-transparent bg-[var(--color-brand-solid-blue)] text-[var(--color-brand-white)]', secondary: 'border-transparent bg-[var(--color-solid-blue-10)] text-[var(--color-text-primary)]', success: 'border-transparent bg-[var(--color-positive-background)] text-[var(--color-positive)]', warning: 'border-transparent bg-[var(--color-warning-background)] text-[var(--color-warning)]', destructive: 'border-transparent bg-[var(--color-negative-background)] text-[var(--color-negative)]', outline: 'border-[var(--color-border-subtle)] text-[var(--color-text-primary)]' } }, defaultVariants: { variant: 'default' } });
+function Badge({ className, variant, ...props }) { return <span data-slot="badge" className={cn(badgeVariants({ variant }), className)} {...props} />; }
+export { Badge, badgeVariants };

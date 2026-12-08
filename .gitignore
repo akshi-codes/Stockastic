@@ -1,0 +1,49 @@
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
+*.jwk
+*.jwks
+*.jks
+*.keystore
+*.truststore
+*.secret
+*.secrets
+*credentials*.json
+*service-account*.json
+application-secret*.yml
+application-secret*.yaml
+secrets/
+private/
+
+# Java / Maven
+target/
+*.class
+.m2/
+
+# Node / frontend
+node_modules/
+dist/
+coverage/
+
+# Local runtime data
+*.log
+database/local/
+
+# Local developer launchers
+scripts/start-local-auth-stack.bat

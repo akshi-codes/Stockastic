@@ -1,0 +1,47 @@
+{
+  "contractVersion": 1,
+  "harness": {
+    "runner": "frontend/tests/contract/plat009DeliveryHarness.test.js",
+    "command": "npm test -- --run tests/contract/plat009DeliveryHarness.test.js",
+    "testOnly": true
+  },
+  "validations": [
+    "DeliveryEnvelopeV1",
+    "eventType",
+    "source",
+    "destination",
+    "schemaVersion",
+    "payload"
+  ],
+  "deduplicationIdentity": [
+    "eventId",
+    "schemaVersion"
+  ],
+  "deliveryPolicy": {
+    "maximumAttempts": 5,
+    "backoffSeconds": [1, 5, 30, 120, 300],
+    "retryAfterDeadline": false,
+    "inspectionPageSizeMaximum": 100,
+    "replayEventsPerOperatorAction": 1,
+    "replayAttemptsPerEventMaximum": 3
+  },
+  "scenarios": [
+    "first-valid-delivery-produces-one-effect",
+    "duplicate-delivery-produces-no-second-effect",
+    "approved-replay-produces-no-second-effect",
+    "route-consumer-does-not-match-receiver",
+    "envelope-destination-does-not-match-receiver",
+    "route-consumer-and-envelope-destination-disagree",
+    "business-failure-is-not-retried",
+    "transient-failure-stops-at-five-attempts",
+    "deadline-stops-retry",
+    "inspection-page-is-capped-at-100",
+    "replay-is-one-event-and-capped-at-three-attempts",
+    "lost-acknowledgement-is-deduplicated",
+    "sensitive-diagnostic-fields-are-redacted"
+  ],
+  "excludedProductionConsumers": [
+    "notification-service",
+    "market-ai-service"
+  ]
+}

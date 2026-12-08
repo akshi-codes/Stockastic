@@ -1,0 +1,21 @@
+spring:
+  config:
+    activate:
+      on-profile: database
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: ${OWNED_SCHEMA:market_data}
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    default-schema: ${OWNED_SCHEMA:market_data}
+    schemas: ${OWNED_SCHEMA:market_data}
+    locations: classpath:db/migration
+    create-schemas: true

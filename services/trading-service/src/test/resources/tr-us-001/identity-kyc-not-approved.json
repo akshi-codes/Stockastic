@@ -1,0 +1,9 @@
+{
+  "userId": "33333333-3333-4333-8333-333333333333",
+  "role": "INVESTOR",
+  "accountStatus": "ACTIVE",
+  "kycStatus": "NOT_SUBMITTED",
+  "tradingEligible": false,
+  "reviewRequired": true,
+  "evaluatedAtUtc": "2026-09-16T00:00:00Z"
+}

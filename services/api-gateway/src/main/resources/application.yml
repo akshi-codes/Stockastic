@@ -1,0 +1,99 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: ${SERVICE_NAME:api-gateway}
+  profiles:
+    default: local
+  cloud:
+    discovery:
+      enabled: ${EUREKA_CLIENT_ENABLED:true}
+    loadbalancer:
+      enabled: true
+  codec:
+    max-in-memory-size: ${MAX_IN_MEMORY_SIZE:1MB}
+
+server:
+  port: ${SERVICE_PORT:8080}
+  forward-headers-strategy: framework
+
+eureka:
+  client:
+    enabled: ${EUREKA_CLIENT_ENABLED:true}
+    register-with-eureka: ${EUREKA_REGISTER_WITH_EUREKA:true}
+    fetch-registry: ${EUREKA_FETCH_REGISTRY:true}
+    service-url:
+      defaultZone: ${EUREKA_SERVICE_URL:http://localhost:8761/eureka/}
+  instance:
+    instance-id: ${EUREKA_INSTANCE_ID:${spring.application.name}:${server.port}}
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+    ip-address: ${EUREKA_INSTANCE_IP_ADDRESS:}
+    prefer-ip-address: ${EUREKA_PREFER_IP_ADDRESS:true}
+
+gateway:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8080}
+    allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,PATCH,DELETE,OPTIONS}
+    allowed-headers: ${CORS_ALLOWED_HEADERS:Authorization,Content-Type,X-Correlation-Id,Idempotency-Key}
+    allow-credentials: ${CORS_ALLOW_CREDENTIALS:true}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    requests: ${RATE_LIMIT_REQUESTS:120}
+    window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
+    max-client-entries: ${RATE_LIMIT_MAX_CLIENT_ENTRIES:10000}
+  service-identity:
+    enabled: ${GATEWAY_SERVICE_IDENTITY_ENABLED:true}
+    header-name: ${GATEWAY_REQUEST_HEADER:X-Gateway-Request}
+    service-name: ${SERVICE_NAME:api-gateway}
+    token: ${GATEWAY_REQUEST_TOKEN:}
+
+stockastic:
+  security:
+    internal:
+      enabled: ${INTERNAL_AUTH_ENABLED:true}
+      header-name: ${INTERNAL_AUTH_HEADER:X-Internal-Service-Token}
+      token-endpoint-uri: ${INTERNAL_AUTH_TOKEN_ENDPOINT_URI:lb://identity-service/internal/v1/identity/token}
+      client-id: ${INTERNAL_CLIENT_ID:${SERVICE_NAME:api-gateway}}
+      client-secret: ${INTERNAL_CLIENT_SECRET:}
+      request-timeout: ${INTERNAL_AUTH_REQUEST_TIMEOUT:3s}
+      token-refresh-skew: ${INTERNAL_AUTH_TOKEN_REFRESH_SKEW:5s}
+
+security:
+  jwt:
+    enabled: ${JWT_ENABLED:true}
+    issuer-uri: ${JWT_ISSUER_URI:http://localhost:8080}
+    jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8080/.well-known/jwks.json}
+    audience: ${JWT_AUDIENCE:stockastic}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  endpoint.health.group.readiness.include: readinessState
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:logstash}
+    json:
+      exclude: ${LOG_REDACT_FIELDS:password,token,secret,authorization,otp,document,bankAccount,apiKey}
+
+info:
+  app:
+    name: ${SERVICE_DISPLAY_NAME:Stockastic API Gateway}
+    description: Public routing, edge authentication, CORS, rate limiting and correlation
+    version: 0.1.0-SNAPSHOT

@@ -1,0 +1,116 @@
+.auth-brand-panel {
+  border-radius: 0;
+}
+
+.auth-form-alert {
+  animation: auth-form-alert-enter 220ms ease-out both;
+}
+
+@keyframes auth-form-alert-enter {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .auth-brand-panel {
+    view-transition-name: auth-brand-panel;
+  }
+
+  .auth-form-panel {
+    view-transition-name: auth-form-panel;
+  }
+
+  .auth-circle-large {
+    view-transition-name: auth-circle-large;
+  }
+
+  .auth-circle-small {
+    view-transition-name: auth-circle-small;
+  }
+
+  ::view-transition-group(auth-brand-panel),
+  ::view-transition-group(auth-form-panel),
+  ::view-transition-group(auth-circle-large),
+  ::view-transition-group(auth-circle-small) {
+    animation-duration: 1200ms;
+    /* Start at rest so the first frames stay close to the source positions. */
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+
+  /* Keep form content behind the blue panel while the two sides cross. */
+  ::view-transition-group(auth-form-panel) {
+    z-index: 1;
+  }
+
+  ::view-transition-group(auth-brand-panel) {
+    z-index: 2;
+  }
+
+  ::view-transition-group(auth-circle-large),
+  ::view-transition-group(auth-circle-small) {
+    z-index: 3;
+  }
+
+  /* Use one snapshot per element so moving circles and text do not double up. */
+  ::view-transition-old(auth-brand-panel),
+  ::view-transition-old(auth-form-panel),
+  ::view-transition-old(auth-circle-large),
+  ::view-transition-old(auth-circle-small) {
+    display: none;
+  }
+
+  ::view-transition-new(auth-brand-panel),
+  ::view-transition-new(auth-form-panel),
+  ::view-transition-new(auth-circle-large),
+  ::view-transition-new(auth-circle-small) {
+    animation: none;
+    mix-blend-mode: normal;
+    height: 100%;
+  }
+
+  .auth-brand-copy-signin { view-transition-name: auth-brand-copy-signin; }
+  .auth-form-copy-signin { view-transition-name: auth-form-copy-signin; }
+  .auth-brand-copy-register { view-transition-name: auth-brand-copy-register; }
+  .auth-form-copy-register { view-transition-name: auth-form-copy-register; }
+
+  ::view-transition-group(auth-brand-copy-signin),
+  ::view-transition-group(auth-form-copy-signin),
+  ::view-transition-group(auth-brand-copy-register),
+  ::view-transition-group(auth-form-copy-register) {
+    z-index: 4;
+    animation-duration: 1200ms;
+  }
+
+  ::view-transition-old(auth-brand-copy-signin),
+  ::view-transition-old(auth-form-copy-signin),
+  ::view-transition-old(auth-brand-copy-register),
+  ::view-transition-old(auth-form-copy-register) {
+    animation: auth-copy-dissolve-out 420ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  ::view-transition-new(auth-brand-copy-signin),
+  ::view-transition-new(auth-form-copy-signin),
+  ::view-transition-new(auth-brand-copy-register),
+  ::view-transition-new(auth-form-copy-register) {
+    animation: auth-copy-dissolve-in 560ms 720ms cubic-bezier(0, 0, 0.2, 1) both;
+  }
+
+  @keyframes auth-copy-dissolve-out {
+    from { opacity: 1; filter: blur(0); }
+    to { opacity: 0; filter: blur(6px); }
+  }
+
+  @keyframes auth-copy-dissolve-in {
+    from { opacity: 0; filter: blur(6px); }
+    to { opacity: 1; filter: blur(0); }
+  }
+
+  /* Named panels and circles animate above the unchanged page background. */
+  :root:has(.auth-brand-panel)::view-transition-old(root) {
+    display: none;
+  }
+
+  :root:has(.auth-brand-panel)::view-transition-new(root) {
+    animation: none;
+  }
+}

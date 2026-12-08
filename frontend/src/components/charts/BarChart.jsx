@@ -1,0 +1,5 @@
+import { Bar, BarChart as RechartsBarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
+import { chartColor } from '@/lib/chartUtils';
+import { ChartTooltip } from './ChartTooltip';
+import { ResponsiveChart } from './ResponsiveChart';
+export function BarChart({ data, xKey, series, height, tooltipFormatter, ariaLabel = 'Bar chart' }) { return <div role="img" aria-label={ariaLabel}><ResponsiveChart height={height}><RechartsBarChart data={data}><CartesianGrid stroke="var(--color-border-subtle)" vertical={false} /><XAxis dataKey={xKey} tick={{ fill: 'var(--color-text-secondary)', fontSize: 12 }} axisLine={false} tickLine={false} /><YAxis tick={{ fill: 'var(--color-text-secondary)', fontSize: 12 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip formatter={tooltipFormatter} />}/>{series.map((item, index) => <Bar key={item.key} dataKey={item.key} name={item.name || item.key} fill={item.color || chartColor(index)} radius={[4, 4, 0, 0]} />)}</RechartsBarChart></ResponsiveChart></div>; }

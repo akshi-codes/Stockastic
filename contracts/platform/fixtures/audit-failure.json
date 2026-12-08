@@ -1,0 +1,18 @@
+{
+  "auditId": "018f5f3e-0e54-7a34-b3a5-5c2c5a1f6e20",
+  "serviceName": "portfolio-service",
+  "schemaVersion": 1,
+  "actorType": "SERVICE",
+  "action": "reservation.committed",
+  "entityType": "Reservation",
+  "entityId": "018f5f3e-0e54-7a34-b3a5-5c2c5a1f6e22",
+  "outcome": "FAILURE",
+  "reasonCode": "DEPENDENCY_UNAVAILABLE",
+  "correlationId": "018f5f3e-0e54-7a34-b3a5-5c2c5a1f6e23",
+  "traceId": "trace-018f5f3e0e547a34b3a55c2c5a1f6e24",
+  "requestId": "retry-2-018f5f3e0e547a34b3a55c2c5a1f6e25",
+  "beforeData": { "settlementState": "RESERVED" },
+  "afterData": { "settlementState": "PENDING_RECONCILIATION" },
+  "metadata": { "source": "trading-service", "operation": "commit", "retryCount": 2, "attempt": 3, "redactionApplied": true },
+  "occurredAt": "2026-09-08T10:16:02Z"
+}

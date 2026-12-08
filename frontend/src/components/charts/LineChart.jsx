@@ -1,0 +1,5 @@
+import { CartesianGrid, Line, LineChart as RechartsLineChart, Tooltip, XAxis, YAxis } from 'recharts';
+import { chartColor } from '@/lib/chartUtils';
+import { ChartTooltip } from './ChartTooltip';
+import { ResponsiveChart } from './ResponsiveChart';
+export function LineChart({ data, xKey, series, height, tooltipFormatter, ariaLabel = 'Line chart' }) { return <div role="img" aria-label={ariaLabel}><ResponsiveChart height={height}><RechartsLineChart data={data}><CartesianGrid stroke="var(--color-border-subtle)" vertical={false} /><XAxis dataKey={xKey} tick={{ fill: 'var(--color-text-secondary)', fontSize: 12 }} axisLine={false} tickLine={false} /><YAxis tick={{ fill: 'var(--color-text-secondary)', fontSize: 12 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip formatter={tooltipFormatter} />} />{series.map((item, index) => <Line key={item.key} type="monotone" dataKey={item.key} name={item.name || item.key} stroke={item.color || chartColor(index)} strokeWidth={2} dot={false} />)}</RechartsLineChart></ResponsiveChart></div>; }

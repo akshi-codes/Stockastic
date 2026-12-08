@@ -1,0 +1,28 @@
+{
+  "valid": {
+    "email": "investor@example.com",
+    "mobile": "+919876543210",
+    "password": "ValidPassword!123",
+    "fullName": "Asha Rao",
+    "consents": [
+      { "consentType": "TERMS_OF_SERVICE", "documentVersion": "2026-08" },
+      { "consentType": "PRIVACY_NOTICE", "documentVersion": "2026-08" }
+    ]
+  },
+  "invalid": {
+    "email": "not-an-email",
+    "mobile": "123",
+    "password": "short",
+    "fullName": "",
+    "consents": []
+  },
+  "duplicate": {
+    "email": "investor@example.com",
+    "mobile": "+919876543210"
+  },
+  "consentMismatch": {
+    "consentType": "TERMS_OF_SERVICE",
+    "documentVersion": "outdated"
+  },
+  "redactionSentinels": ["ValidPassword!123", "access-token", "refresh-token"]
+}

@@ -1,0 +1,156 @@
+const base = {
+  contractVersion: "v1",
+  compatibilityWindow: ["v1"],
+  replacementPath: null,
+  errorBehavior:
+    "correlation-safe; map denied, unavailable, validation, and failure without sensitive details",
+};
+const capabilities = [
+  ["identity.auth", "Identity", "/sign-in", "/api/v1/identity/auth", "public"],
+  [
+    "identity.currentUser",
+    "Identity",
+    "/identity/profile",
+    "/api/v1/identity/me",
+    "authenticated",
+  ],
+  [
+    "identity.profile",
+    "Identity",
+    "/identity/profile",
+    "/api/v1/identity/profile",
+    "authenticated",
+  ],
+  ["identity.kyc", "Identity", "/identity/kyc", "/api/v1/identity/kyc", "kyc"],
+  [
+    "identity.adminKyc",
+    "Identity",
+    "/identity/admin/kyc",
+    "/api/v1/admin/kyc",
+    "admin",
+  ],
+  [
+    "market.stocks",
+    "Market Data",
+    "/market/discovery",
+    "/api/v1/market/stocks",
+    "public",
+  ],
+  [
+    "market.quotes",
+    "Market Data",
+    "/market/stocks/:symbol",
+    "/api/v1/market/quotes",
+    "public",
+  ],
+  [
+    "market.history",
+    "Market Data",
+    "/market/stocks/:symbol/history",
+    "/api/v1/market/history",
+    "public",
+  ],
+  [
+    "market.indicators",
+    "Market Data",
+    "/market/stocks/:symbol/indicators",
+    "/api/v1/market/indicators",
+    "public",
+  ],
+  [
+    "market.displayStream",
+    "Market Data",
+    "/market/stocks/:symbol/stream",
+    "/api/v1/market/stream",
+    "public",
+  ],
+  [
+    "trading.orders",
+    "Trading",
+    "/trading/orders",
+    "/api/v1/trading/orders",
+    "authenticated",
+  ],
+  [
+    "trading.orderPreview",
+    "Trading",
+    "/trading/orders",
+    "/api/v1/trading/orders/preview",
+    "authenticated",
+  ],
+  [
+    "trading.watchlists",
+    "Trading",
+    "/trading/watchlists",
+    "/api/v1/trading/watchlists",
+    "authenticated",
+  ],
+  [
+    "trading.alerts",
+    "Trading",
+    "/trading/alerts",
+    "/api/v1/trading/alerts",
+    "authenticated",
+  ],
+  [
+    "trading.automations",
+    "Trading",
+    "/trading/automations",
+    "/api/v1/trading/automations",
+    "authenticated",
+  ],
+  [
+    "portfolio.summary",
+    "Portfolio",
+    "/portfolio",
+    "/api/v1/portfolio",
+    "authenticated",
+  ],
+  [
+    "portfolio.holdings",
+    "Portfolio",
+    "/portfolio/holdings",
+    "/api/v1/portfolio/holdings",
+    "authenticated",
+  ],
+  [
+    "portfolio.wallet",
+    "Portfolio",
+    "/portfolio/wallet",
+    "/api/v1/portfolio/wallet",
+    "authenticated",
+  ],
+  [
+    "portfolio.bankAccounts",
+    "Portfolio",
+    "/portfolio/bank-accounts",
+    "/api/v1/portfolio/bank-accounts",
+    "authenticated",
+  ],
+  [
+    "portfolio.ledger",
+    "Portfolio",
+    "/portfolio/ledger",
+    "/api/v1/portfolio/ledger",
+    "authenticated",
+  ],
+];
+export const capabilityRegistry = Object.freeze(
+  capabilities.map(
+    ([capability, domainOwner, frontendRoute, gatewayPath, authGate]) =>
+      Object.freeze({
+        ...base,
+        capability,
+        domainOwner,
+        owner: domainOwner,
+        frontendRoute,
+        route: frontendRoute,
+        gatewayPath,
+        path: gatewayPath,
+        authGate,
+        version: base.contractVersion,
+      }),
+  ),
+);
+export const findCapability = (capability) =>
+  capabilityRegistry.find((entry) => entry.capability === capability);

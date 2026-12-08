@@ -1,0 +1,55 @@
+spring:
+  config:
+    activate:
+      on-profile: database
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: ${OWNED_SCHEMA:portfolio}
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    default-schema: ${OWNED_SCHEMA:portfolio}
+    schemas: ${OWNED_SCHEMA:portfolio}
+    locations: classpath:db/migration
+    create-schemas: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:http://localhost:8080}
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8080/.well-known/jwks.json}
+
+app:
+  gateway:
+    only:
+      enforced: ${GATEWAY_ONLY_ENFORCED:true}
+      token: ${GATEWAY_REQUEST_TOKEN:}
+      service-name: ${GATEWAY_SERVICE_NAME:api-gateway}
+  security:
+    jwt:
+      enabled: ${JWT_ENABLED:true}
+
+stockastic:
+  portfolio:
+    account-wallet:
+      currency: ${PF_US_001_CURRENCY:INR}
+      account-status: ${PF_US_001_ACCOUNT_STATUS:ACTIVE}
+      wallet-status: ${PF_US_001_WALLET_STATUS:HEALTHY}
+      allowed-role: ${PF_US_001_ALLOWED_ROLE:INVESTOR}
+  security:
+    internal:
+      enabled: ${INTERNAL_AUTH_ENABLED:true}
+      header-name: ${INTERNAL_AUTH_HEADER:X-Internal-Service-Token}
+      issuer-uri: ${INTERNAL_AUTH_ISSUER_URI:http://localhost:8080}
+      jwk-set-uri: ${INTERNAL_AUTH_JWK_SET_URI:http://localhost:8081/.well-known/jwks.json}
+      audience: ${INTERNAL_AUTH_AUDIENCE:stockastic}
+      service-name: ${SERVICE_NAME:portfolio-service}
+      token-ttl: ${INTERNAL_AUTH_TOKEN_TTL:60s}
+      allowed-callers: ${INTERNAL_AUTH_ALLOWED_CALLERS:api-gateway,trading-service,identity-service}

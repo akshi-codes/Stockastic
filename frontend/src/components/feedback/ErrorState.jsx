@@ -1,0 +1,4 @@
+import { AlertCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+export function ErrorState({ title = 'Something went wrong', description = 'Please retry or contact support.', onRetry, retryLabel = 'Retry', className }) { return <section role="alert" className={cn('flex min-h-32 flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-negative)] bg-[var(--color-negative-background)] p-6 text-center', className)}><AlertCircle aria-hidden="true" className="size-7 text-[var(--color-negative)]" /><h2 className="text-sm font-bold">{title}</h2><p className="max-w-md text-sm text-[var(--color-text-secondary)]">{description}</p>{onRetry && <Button variant="outline" size="sm" className="mt-2" onClick={onRetry}>{retryLabel}</Button>}</section>; }

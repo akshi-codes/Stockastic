@@ -1,0 +1,19 @@
+{
+  "auditId": "018f5f3e-0e54-7a34-b3a5-5c2c5a1f6e10",
+  "serviceName": "trading-service",
+  "schemaVersion": 1,
+  "actorType": "USER",
+  "actorId": "018f5f3e-0e54-7a34-b3a5-5c2c5a1f6e11",
+  "action": "order.submitted",
+  "entityType": "Order",
+  "entityId": "018f5f3e-0e54-7a34-b3a5-5c2c5a1f6e12",
+  "outcome": "SUCCESS",
+  "reasonCode": "NONE",
+  "correlationId": "018f5f3e-0e54-7a34-b3a5-5c2c5a1f6e13",
+  "traceId": "trace-018f5f3e0e547a34b3a55c2c5a1f6e14",
+  "requestId": "request-018f5f3e0e547a34b3a55c2c5a1f6e15",
+  "beforeData": { "status": "DRAFT" },
+  "afterData": { "status": "PENDING" },
+  "metadata": { "source": "public-api", "operation": "submit", "transport": "rest" },
+  "occurredAt": "2026-09-08T10:15:30Z"
+}

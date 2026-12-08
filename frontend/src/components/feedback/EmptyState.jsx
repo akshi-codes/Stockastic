@@ -1,0 +1,3 @@
+import { Inbox } from 'lucide-react';
+import { cn } from '@/lib/utils';
+export function EmptyState({ title = 'No data', description = 'There are no records to show.', action, icon: Icon = Inbox, className }) { return <section className={cn('flex min-h-32 flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-subtle)] p-6 text-center', className)}><Icon aria-hidden="true" className="size-7 text-[var(--color-text-muted)]" /><h2 className="text-sm font-bold">{title}</h2>{description && <p className="max-w-md text-sm text-[var(--color-text-secondary)]">{description}</p>}{action && <div className="mt-2">{action}</div>}</section>; }

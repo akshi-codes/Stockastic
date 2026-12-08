@@ -1,0 +1,6 @@
+{
+  "active": [{"stockId":"00000000-0000-0000-0000-000000000001","symbol":"RELIANCE","name":"Reliance Industries Ltd.","exchange":"NSE","market":"INDIA","sector":"Oil & Gas","status":"ACTIVE"}],
+  "inactive": [{"stockId":"00000000-0000-0000-0000-000000000002","symbol":"OLDCO","name":"Inactive Company","exchange":"NSE","market":"INDIA","sector":"Other","status":"INACTIVE"}],
+  "queries": {"trimmed":" rel ","blank":"   ","caseInsensitive":"reLi"},
+  "expected": {"activeOnly":true,"emptyItems":[],"defaultPage":1,"defaultPageSize":20,"maxPageSize":100}
+}

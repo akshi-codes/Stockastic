@@ -1,0 +1,44 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+      - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  cloud:
+    discovery:
+      enabled: ${DISCOVERY_ENABLED:false}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:}
+
+stockastic:
+  trading:
+    eligibility:
+      mock-mode: true
+      identity-base-url:
+      market-data-base-url:
+      connect-timeout: ${ELIGIBILITY_CONNECT_TIMEOUT:2s}
+      read-timeout: ${ELIGIBILITY_READ_TIMEOUT:3s}
+      max-retries: ${ELIGIBILITY_MAX_RETRIES:1}
+      max-response-age: ${ELIGIBILITY_MAX_RESPONSE_AGE:30s}
+  security:
+    gateway-only: false
+    jwt:
+      enabled: ${JWT_ENABLED:false}
+      issuer-uri: ${JWT_ISSUER_URI:}
+      jwk-set-uri: ${JWT_JWK_SET_URI:}
+      audience: ${JWT_AUDIENCE:stockastic}
+    gateway:
+      header-name: ${GATEWAY_REQUEST_HEADER:X-Gateway-Request}
+      token: ${GATEWAY_REQUEST_TOKEN:}
+      service-name: ${GATEWAY_SERVICE_NAME:api-gateway}
+      marker-header: ${GATEWAY_SERVICE_MARKER_HEADER:X-Authenticated-Service}
+    internal:
+      enabled: false
+
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:false}

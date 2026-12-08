@@ -1,0 +1,16 @@
+{
+  "auditId": "018f5f3e-0e54-7a34-b3a5-5c2c5a1f6e30",
+  "serviceName": "identity-service",
+  "schemaVersion": 1,
+  "actorType": "ADMIN",
+  "action": "kyc.reviewed",
+  "entityType": "KycSubmission",
+  "entityId": "018f5f3e-0e54-7a34-b3a5-5c2c5a1f6e32",
+  "outcome": "DENIED",
+  "reasonCode": "VALIDATION_FAILED",
+  "correlationId": "018f5f3e-0e54-7a34-b3a5-5c2c5a1f6e33",
+  "traceId": "trace-018f5f3e0e547a34b3a55c2c5a1f6e34",
+  "requestId": "request-018f5f3e0e547a34b3a55c2c5a1f6e35",
+  "metadata": { "source": "admin-api", "operation": "review", "redactionApplied": true },
+  "occurredAt": "2026-09-08T10:17:11Z"
+}
