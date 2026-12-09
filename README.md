@@ -9,14 +9,13 @@ Stockastic is a specification-driven stock investment and portfolio management p
 - `contracts/` — versioned API and event contracts
 - `database/` — service-owned migration and seed areas
 - `infrastructure/` — local infrastructure and observability configuration
-- `docs/` — requirements, architecture, development, and planning references
+- `docs/` — requirements, architecture, development, and specification references
 - `.specify/` — Spec Kit project templates, scripts, and workflows
 
 ## Development workflow
 
 Production behavior is specification-driven. Read the constitution and relevant approved
-specification before implementation. Use the approved shared team tracker for live execution
-status and the repository tracker workbook as a versioned planning snapshot.
+specification before implementation.
 
 The standard workflow is:
 
